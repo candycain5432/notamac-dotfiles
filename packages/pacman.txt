@@ -1,0 +1,42 @@
+# Official Arch packages these configs use. install.sh installs them with
+# `pacman -S --needed`. lickintosh's own setup installs the rest of the shell's
+# dependencies (Quickshell modules, fonts, icon and cursor themes, the plugin).
+
+# Desktop
+hyprland
+quickshell
+hypridle
+hyprsunset
+hyprshutdown
+hyprpolkitagent
+qt6-multimedia
+ffmpeg
+gnome-keyring
+libsecret
+wl-clipboard
+brightnessctl
+python
+github-cli
+jq
+
+# Terminal
+kitty
+zsh
+starship
+fzf
+zoxide
+fnm
+yazi
+neovim
+ripgrep
+fastfetch
+btop
+cava
+ttf-jetbrains-mono-nerd
+
+# Apps and theming
+imv
+thunar
+nautilus
+gvfs
+qt6ct

@@ -1,0 +1,306 @@
+{
+    "appearance": {
+        "accentColor": "#1C7AFF",
+        "accentOverride": "#34c759",
+        "blurApplied": true,
+        "blurLayerPopups": true,
+        "blurLayers": false,
+        "blurParams": {},
+        "blurPreset": "kawase",
+        "blurStatus": "ok",
+        "blurSurfaceAlpha": 0.3,
+        "blurWindowOpacity": 0.8,
+        "blurWindowOpacityInactive": 0.8,
+        "blurWindows": false,
+        "glassAutoDarken": true,
+        "glassAutoDarkenSeeded": true,
+        "glassDarkenStrength": 0.5,
+        "glassDarkenThreshold": 0.7,
+        "glassElements": {
+            "cc": {
+                "surfaceAlpha": 0.8
+            },
+            "menus": {
+                "surfaceAlpha": 0.8
+            },
+            "notifcenter": {
+                "surfaceAlpha": 0.8
+            },
+            "spotlight": {
+                "surfaceAlpha": 0.8
+            }
+        },
+        "glassTintDark": 0.45,
+        "glassTintLight": 0.5,
+        "layerIgnoreAlpha": 0.05,
+        "mode": "light",
+        "panelOpacity": 0.85,
+        "reduceMotion": false
+    },
+    "battery": {
+        "powerProfile": "balanced"
+    },
+    "controlCenter": {
+        "items": [
+            {
+                "type": "wifiWidget",
+                "uid": "wifiWidget",
+                "x": 0,
+                "y": 0
+            },
+            {
+                "type": "musicWidget",
+                "uid": "musicWidget",
+                "x": 2,
+                "y": 0
+            },
+            {
+                "type": "adWidget",
+                "uid": "adWidget",
+                "x": 0,
+                "y": 1
+            },
+            {
+                "type": "btWidget",
+                "uid": "btWidget",
+                "x": 1,
+                "y": 1
+            },
+            {
+                "type": "focusWidget",
+                "uid": "focusWidget",
+                "x": 0,
+                "y": 2
+            },
+            {
+                "type": "stageWidget",
+                "uid": "stageWidget",
+                "x": 2,
+                "y": 2
+            },
+            {
+                "type": "shareWidget",
+                "uid": "shareWidget",
+                "x": 3,
+                "y": 2
+            },
+            {
+                "type": "darkWidget",
+                "uid": "darkWidget",
+                "x": 0,
+                "y": 3
+            },
+            {
+                "type": "calcWidget",
+                "uid": "calcWidget",
+                "x": 2,
+                "y": 3
+            },
+            {
+                "type": "gameModeWidget",
+                "uid": "gameModeWidget",
+                "x": 3,
+                "y": 3
+            },
+            {
+                "type": "displayWidget",
+                "uid": "displayWidget",
+                "x": 0,
+                "y": 4
+            },
+            {
+                "type": "volumeWidget",
+                "uid": "volumeWidget",
+                "x": 0,
+                "y": 5
+            }
+        ],
+        "keepAwakeSeeded": true
+    },
+    "dock": {
+        "pinnedApps": [
+            {
+                "autostart": false,
+                "cmd": "__launchpad__",
+                "icon": "",
+                "iconPath": "",
+                "name": "Launchpad"
+            },
+            {
+                "autostart": false,
+                "cmd": "thunar",
+                "icon": "system-file-manager",
+                "iconPath": "",
+                "name": "Finder"
+            },
+            {
+                "autostart": false,
+                "cmd": "kitty",
+                "icon": "kitty",
+                "iconPath": "",
+                "name": "Terminal"
+            },
+            {
+                "autostart": false,
+                "cmd": "brave",
+                "icon": "brave-browser",
+                "iconPath": "",
+                "name": "Browser"
+            },
+            {
+                "autostart": false,
+                "cmd": "",
+                "icon": "preferences-system",
+                "iconPath": "",
+                "name": "Settings"
+            }
+        ],
+        "pinnedFiles": []
+    },
+    "dockAppearance": {
+        "enable": true,
+        "height": 52,
+        "hoverToReveal": true,
+        "iconOverflow": 4,
+        "iconScale": 1.15,
+        "iconSize": 46,
+        "iconTint": false,
+        "iconTintColor": "#0a84ff",
+        "iconTintStrength": 1,
+        "magnification": 1.5,
+        "magnificationEnabled": true,
+        "monochromeIcons": false
+    },
+    "general": {
+        "language": "auto"
+    },
+    "glass": {
+        "captureIntervalMs": 1000,
+        "captureWindows": true,
+        "captureWindowsSeeded": true,
+        "compositorScene": true,
+        "windowOpacity": 1,
+        "windowOpacityByClass": {
+            "kitty": 0.3
+        }
+    },
+    "lockscreen": {
+        "clockLarge": true,
+        "clockStyle": 2,
+        "clockWeight": 1,
+        "lockAtStartup": false,
+        "showControlCenter": true,
+        "showMediaPlayer": true,
+        "showNotificationPreviews": true,
+        "showNotifications": false
+    },
+    "menuBar": {
+        "autoHide": false
+    },
+    "notifications": {
+        "enable": true,
+        "timeoutSecs": 5
+    },
+    "session": {
+        "focus": false,
+        "gameMode": false,
+        "keepAwake": false,
+        "nightShift": false,
+        "nightTemperature": 4000
+    },
+    "sound": {
+        "osdTimeout": 1.5,
+        "showOsd": true
+    },
+    "spotlight": {
+        "aliases": {
+            "calc": "=",
+            "emoji": ":",
+            "search": "?",
+            "sh": "$",
+            "todo": "+",
+            "wall": "~"
+        },
+        "clipboard": {
+            "enableImage": true,
+            "enableText": true,
+            "maxEntries": 60
+        },
+        "disabledActions": [],
+        "hotkey": "Super",
+        "indexing": {
+            "excludePaths": [
+                "node_modules",
+                "target",
+                "dist",
+                "build",
+                "vendor",
+                "venv",
+                "__pycache__"
+            ],
+            "fullReindexHours": 24,
+            "incrementalMinutes": 5,
+            "wallpaperDir": "~/Pictures/wallpapers"
+        },
+        "sources": {
+            "actions": true,
+            "applications": true,
+            "files": true,
+            "webSearch": true
+        }
+    },
+    "topbar": {
+        "barHeight": 30,
+        "batteryIconVisible": true,
+        "batteryTextVisible": true,
+        "batteryVisible": true,
+        "clockBadgeVisible": true,
+        "clockFormat": "ddd d MMM HH:mm",
+        "clockTextVisible": true,
+        "clockVisible": true,
+        "notchVisible": true,
+        "showAI": true,
+        "showBluetooth": true,
+        "showControlCenter": true,
+        "showSpotlight": true,
+        "showSystemTray": true,
+        "showWifi": true
+    },
+    "updates": {
+        "channel": ""
+    },
+    "wallpaper": {
+        "hourly": {
+            "h0": "",
+            "h1": "",
+            "h10": "",
+            "h11": "",
+            "h12": "",
+            "h13": "",
+            "h14": "",
+            "h15": "",
+            "h16": "",
+            "h17": "",
+            "h18": "",
+            "h19": "",
+            "h2": "",
+            "h20": "",
+            "h21": "",
+            "h22": "",
+            "h23": "",
+            "h3": "",
+            "h4": "",
+            "h5": "",
+            "h6": "",
+            "h7": "",
+            "h8": "",
+            "h9": ""
+        },
+        "hourlyEnabled": false,
+        "lockscreenPath": "",
+        "path": "/home/william/Pictures/wallpapers/pretty_girl.jpg",
+        "pathDark": "",
+        "pathLight": "",
+        "videoPath": "/home/william/Pictures/wallpapers/stormlight-over-fields.3840x2160.mp4"
+    }
+}

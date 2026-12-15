@@ -1,0 +1,13 @@
+
+require("hyprlua/animations")
+require("hyprlua/autostart")
+require("hyprlua/decoration")
+require("hyprlua/env")
+require("hyprlua/general")
+require("hyprlua/input")
+require("hyprlua/keybinds")
+require("hyprlua/misc")
+require("hyprlua/monitors")
+require("hyprlua/plugins")
+require("hyprlua/programs")
+require("hyprlua/rules")

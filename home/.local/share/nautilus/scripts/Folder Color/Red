@@ -1,0 +1,9 @@
+#!/bin/sh
+# Nautilus: right-click > Scripts > Folder Color > Red. Runs ~/.local/bin/folder-color.
+if [ -n "$NAUTILUS_SCRIPT_SELECTED_FILE_PATHS" ]; then
+    IFS='
+'
+    set -f
+    set -- $NAUTILUS_SCRIPT_SELECTED_FILE_PATHS
+fi
+exec "$HOME/.local/bin/folder-color" red "$@"

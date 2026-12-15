@@ -1,0 +1,8 @@
+[Unit]
+Description=Rebuild the Nautilus sidebar layout when Nautilus is updated
+
+[Path]
+PathChanged=/usr/bin/nautilus
+
+[Install]
+WantedBy=default.target

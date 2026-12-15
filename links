@@ -1,0 +1,46 @@
+# Every path below (relative to your home folder) is a symlink into home/ in this
+# repo. A folder is linked as a whole, so new files in it are tracked as soon as
+# they exist. `dots add` and `dots rm` edit this list for you; `dots link`
+# (re)makes the links.
+
+# Shell (my lickintosh fork) and its settings
+.config/quickshell/lickintosh
+.config/lickintosh/shell-config.json
+.config/lickintosh/transparency.json
+.config/lickintosh/core/widgets.json
+.config/lickintosh/dock/dock-state.json
+
+# Hyprland
+.config/hypr
+
+# Terminal
+.zshrc
+.config/starship.toml
+.config/kitty
+.config/nvim
+.config/fastfetch
+.config/btop
+.config/cava
+.config/yazi
+
+# Apps and theming
+.config/imv
+.config/Thunar
+.config/qt6ct
+.config/fontconfig
+.config/gtk-3.0/settings.ini
+.config/gtk-3.0/gtk.css
+.config/gtk-4.0/settings.ini
+.config/gtk-4.0/gtk.css
+.local/share/nautilus/scripts/Folder Color
+.config/systemd/user/nautilus-sidebar.path
+.config/systemd/user/nautilus-sidebar.service
+
+# Scripts
+.local/bin/dots
+.local/bin/brightnessctl
+.local/bin/folder-color
+.local/bin/hyprland-autologin
+.local/bin/lickintosh-boot-lock
+.local/bin/nautilus-sidebar-patch
+.local/bin/ssh

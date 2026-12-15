@@ -1,0 +1,19 @@
+# Backups made while editing, and tool caches
+*.bak
+*.bak-*
+*.bak.*
+*.bell-bak
+*.orig
+*.rej
+*.swp
+__pycache__/
+*.pyc
+.ruff_cache/
+
+# lickintosh's bundled wallpapers and README GIFs (about 37 MB of other people's
+# art). install.sh copies the wallpapers in from upstream lickintosh instead.
+home/.config/quickshell/lickintosh/assets/wallpapers/
+home/.config/quickshell/lickintosh/assets/readme/
+
+# Private: holds the secret Google Calendar link (see templates/dashboard.json)
+home/.config/lickintosh/dashboard.json

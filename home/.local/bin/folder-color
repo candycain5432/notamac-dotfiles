@@ -1,0 +1,47 @@
+#!/bin/sh
+# Colour folders in Thunar and Nautilus: folder-color <colour|none> <folder>...
+# Used by the right-click menus:
+#   Thunar:   Folder Color > ...           (~/.config/Thunar/uca.xml)
+#   Nautilus: Scripts > Folder Color > ...  (~/.local/share/nautilus/scripts/Folder Color/)
+#
+# Each app shows it its own way, both stored as gvfs metadata on the folder:
+#   Nautilus  a real coloured folder icon from the icon theme (metadata::custom-icon-name)
+#   Thunar    a coloured tile behind the folder (its "highlight"; Thunar 4.20 can't
+#             give one folder its own icon)
+# The colour follows the folder when it is renamed or moved on the same drive.
+#
+# Open windows don't notice metadata written from outside, so each folder's
+# permissions are set again to the same value: that makes both apps re-read it,
+# without changing any dates.
+
+colour=$1
+[ $# -ge 2 ] || { echo "usage: folder-color <red|orange|yellow|green|blue|purple|pink|grey|none> <folder>..." >&2; exit 2; }
+shift
+
+fg=""
+case "$colour" in
+    red)    bg="#ff453a"; icon="folder-red" ;;
+    orange) bg="#ff9f0a"; icon="folder-orange" ;;
+    yellow) bg="#ffd60a"; icon="folder-yellow"; fg="#1c1c1e" ;;
+    green)  bg="#30d158"; icon="folder-green" ;;
+    blue)   bg="#0a84ff"; icon="folder-blue" ;;
+    purple) bg="#bf5af2"; icon="folder-violet" ;;
+    pink)   bg="#ff375f"; icon="folder-magenta" ;;
+    grey)   bg="#8e8e93"; icon="folder-grey" ;;
+    none)   bg=""; icon="" ;;
+    *) echo "unknown colour: $colour" >&2; exit 2 ;;
+esac
+
+setkey() {  # setkey <path> <key> <value or empty to remove>
+    if [ -n "$3" ]; then gio set -t string "$1" "metadata::$2" "$3"
+    else gio set -t unset "$1" "metadata::$2"; fi
+}
+
+for f in "$@"; do
+    [ -d "$f" ] || continue     # folders only: a folder icon on a file would be wrong
+    setkey "$f" thunar-highlight-color-background "$bg"
+    setkey "$f" thunar-highlight-color-foreground "$fg"
+    setkey "$f" custom-icon-name "$icon"
+    chmod "$(stat -c %a "$f")" "$f" 2>/dev/null
+done
+exit 0

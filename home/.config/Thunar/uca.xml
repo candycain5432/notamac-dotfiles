@@ -1,0 +1,174 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- Written by theme_manager.py, from `./setup thunar`. -->
+<!-- Anything added here by hand is lost on the next one. -->
+<actions>
+<action>
+	<icon>utilities-terminal</icon>
+	<name>Open Terminal Here</name>
+	<submenu></submenu>
+	<unique-id>impasto-terminal</unique-id>
+	<command>kitty --working-directory %f</command>
+	<description>Open kitty in this folder</description>
+	<range></range>
+	<patterns>*</patterns>
+	<startup-notify/>
+	<directories/>
+</action>
+<action>
+	<icon>folder-open</icon>
+	<name>Open yazi Here</name>
+	<submenu></submenu>
+	<unique-id>impasto-yazi</unique-id>
+	<command>kitty --working-directory %f yazi</command>
+	<description>Open this folder in yazi</description>
+	<range></range>
+	<patterns>*</patterns>
+	<startup-notify/>
+	<directories/>
+</action>
+<action>
+	<icon>accessories-text-editor</icon>
+	<name>Open in the Editor</name>
+	<submenu></submenu>
+	<unique-id>impasto-editor</unique-id>
+	<command>codium %F</command>
+	<description>Open in VSCodium</description>
+	<range></range>
+	<patterns>*</patterns>
+	<startup-notify/>
+	<directories/>
+	<text-files/>
+	<other-files/>
+</action>
+<action>
+	<icon>preferences-desktop-wallpaper</icon>
+	<name>Set as Wallpaper</name>
+	<submenu></submenu>
+	<unique-id>impasto-wallpaper</unique-id>
+	<command>qs ipc call wallpaper set %f</command>
+	<description>Use this picture or video as the wallpaper and theme the desktop from it</description>
+	<range></range>
+	<patterns>*</patterns>
+	<startup-notify/>
+	<image-files/>
+	<video-files/>
+</action>
+<action>
+	<icon>edit-copy</icon>
+	<name>Copy Path</name>
+	<submenu></submenu>
+	<unique-id>impasto-copy-path</unique-id>
+	<command>sh -c 'printf %s "$1" | wl-copy' impasto %f</command>
+	<description>Copy the full path of the selection to the clipboard</description>
+	<range></range>
+	<patterns>*</patterns>
+	<startup-notify/>
+	<directories/>
+	<audio-files/>
+	<image-files/>
+	<other-files/>
+	<text-files/>
+	<video-files/>
+</action>
+<!-- Folder Color submenu: added by hand (Claude, 2026-12-13); runs ~/.local/bin/folder-color (Thunar + Nautilus).
+     If theme_manager.py rewrites this file, copy these actions back from uca.xml.bak-*. -->
+<action>
+	<icon>folder-red</icon>
+	<name>Red</name>
+	<submenu>Folder Color</submenu>
+	<unique-id>lickintosh-folder-color-red</unique-id>
+	<command>/home/william/.local/bin/folder-color red %F</command>
+	<description>Colour the selected folders red</description>
+	<range></range>
+	<patterns>*</patterns>
+	<directories/>
+</action>
+<action>
+	<icon>folder-orange</icon>
+	<name>Orange</name>
+	<submenu>Folder Color</submenu>
+	<unique-id>lickintosh-folder-color-orange</unique-id>
+	<command>/home/william/.local/bin/folder-color orange %F</command>
+	<description>Colour the selected folders orange</description>
+	<range></range>
+	<patterns>*</patterns>
+	<directories/>
+</action>
+<action>
+	<icon>folder-yellow</icon>
+	<name>Yellow</name>
+	<submenu>Folder Color</submenu>
+	<unique-id>lickintosh-folder-color-yellow</unique-id>
+	<command>/home/william/.local/bin/folder-color yellow %F</command>
+	<description>Colour the selected folders yellow</description>
+	<range></range>
+	<patterns>*</patterns>
+	<directories/>
+</action>
+<action>
+	<icon>folder-green</icon>
+	<name>Green</name>
+	<submenu>Folder Color</submenu>
+	<unique-id>lickintosh-folder-color-green</unique-id>
+	<command>/home/william/.local/bin/folder-color green %F</command>
+	<description>Colour the selected folders green</description>
+	<range></range>
+	<patterns>*</patterns>
+	<directories/>
+</action>
+<action>
+	<icon>folder-blue</icon>
+	<name>Blue</name>
+	<submenu>Folder Color</submenu>
+	<unique-id>lickintosh-folder-color-blue</unique-id>
+	<command>/home/william/.local/bin/folder-color blue %F</command>
+	<description>Colour the selected folders blue</description>
+	<range></range>
+	<patterns>*</patterns>
+	<directories/>
+</action>
+<action>
+	<icon>folder-violet</icon>
+	<name>Purple</name>
+	<submenu>Folder Color</submenu>
+	<unique-id>lickintosh-folder-color-purple</unique-id>
+	<command>/home/william/.local/bin/folder-color purple %F</command>
+	<description>Colour the selected folders purple</description>
+	<range></range>
+	<patterns>*</patterns>
+	<directories/>
+</action>
+<action>
+	<icon>folder-magenta</icon>
+	<name>Pink</name>
+	<submenu>Folder Color</submenu>
+	<unique-id>lickintosh-folder-color-pink</unique-id>
+	<command>/home/william/.local/bin/folder-color pink %F</command>
+	<description>Colour the selected folders pink</description>
+	<range></range>
+	<patterns>*</patterns>
+	<directories/>
+</action>
+<action>
+	<icon>folder-grey</icon>
+	<name>Grey</name>
+	<submenu>Folder Color</submenu>
+	<unique-id>lickintosh-folder-color-grey</unique-id>
+	<command>/home/william/.local/bin/folder-color grey %F</command>
+	<description>Colour the selected folders grey</description>
+	<range></range>
+	<patterns>*</patterns>
+	<directories/>
+</action>
+<action>
+	<icon>folder</icon>
+	<name>No Color</name>
+	<submenu>Folder Color</submenu>
+	<unique-id>lickintosh-folder-color-none</unique-id>
+	<command>/home/william/.local/bin/folder-color none %F</command>
+	<description>Remove the colour from the selected folders</description>
+	<range></range>
+	<patterns>*</patterns>
+	<directories/>
+</action>
+</actions>

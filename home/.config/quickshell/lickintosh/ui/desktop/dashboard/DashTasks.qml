@@ -1,0 +1,65 @@
+import QtQuick
+import QtQuick.Layouts
+import qs.services
+
+// To-do list shared with Spotlight ("todo <text>" adds one). Click to tick off.
+ColumnLayout {
+    id: t
+    property var st
+    spacing: 8
+
+    DashHeader {
+        Layout.fillWidth: true
+        st: t.st
+        title: "To do"
+        trailing: TasksState.pending.length > 0 ? TasksState.pending.length + " left" : ""
+    }
+
+    Repeater {
+        model: TasksState.tasks.slice(0, 6)
+        delegate: Item {
+            id: row
+            required property var modelData
+            Layout.fillWidth: true
+            implicitHeight: 19
+
+            Rectangle {
+                id: box
+                anchors.verticalCenter: parent.verticalCenter
+                width: 13
+                height: 13
+                radius: 6.5
+                color: row.modelData.done ? t.st.mint : (ma.containsMouse ? Qt.rgba(1, 1, 1, 0.18) : "transparent")
+                border.width: 1.5
+                border.color: row.modelData.done ? t.st.mint : t.st.ink2
+            }
+            DashText {
+                anchors.left: box.right
+                anchors.leftMargin: 9
+                anchors.right: parent.right
+                anchors.verticalCenter: parent.verticalCenter
+                st: t.st
+                text: row.modelData.text
+                color: row.modelData.done ? t.st.ink3 : t.st.ink
+                font.pixelSize: 12
+                font.strikeout: row.modelData.done
+            }
+            MouseArea {
+                id: ma
+                anchors.fill: parent
+                hoverEnabled: true
+                cursorShape: Qt.PointingHandCursor
+                onClicked: TasksState.toggleTask(row.modelData.id)
+            }
+        }
+    }
+
+    DashText {
+        visible: TasksState.tasks.length === 0
+        Layout.fillWidth: true
+        st: t.st
+        text: "Nothing to do. Add one in Spotlight: todo …"
+        color: t.st.ink3
+        font.pixelSize: 11
+    }
+}

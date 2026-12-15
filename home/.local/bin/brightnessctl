@@ -1,0 +1,11 @@
+#!/bin/sh
+# On T2 MacBooks the Touch Bar (appletb_backlight) is also a "backlight", and plain
+# brightnessctl picks it before the screen. With no device given, target the screen.
+for a in "$@"; do
+    case $a in -d|--device|--device=*|-d*|-l|--list|-c|--class|--class=*) exec /usr/bin/brightnessctl "$@";; esac
+done
+for d in /sys/class/backlight/*; do
+    case ${d##*/} in appletb*) continue;; esac
+    exec /usr/bin/brightnessctl -d "${d##*/}" "$@"
+done
+exec /usr/bin/brightnessctl "$@"

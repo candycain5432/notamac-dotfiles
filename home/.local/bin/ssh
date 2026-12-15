@@ -1,0 +1,34 @@
+#!/bin/sh
+# Wraps /usr/bin/ssh: while an interactive SSH session is open in a kitty
+# window, that window uses ~/.config/kitty/ssh-colors.conf, so it's obvious
+# you're on another computer. The window's previous colors come back on exit.
+# Anything non-interactive (git, scripts, pipes) goes straight to ssh.
+real=/usr/bin/ssh
+scheme="$HOME/.config/kitty/ssh-colors.conf"
+
+if [ -z "$KITTY_LISTEN_ON" ] || [ -z "$KITTY_WINDOW_ID" ] || [ -n "$SSH_TINT_ACTIVE" ] \
+    || [ ! -t 0 ] || [ ! -t 1 ] || [ ! -f "$scheme" ] || ! command -v kitten >/dev/null 2>&1; then
+    exec "$real" "$@"
+fi
+
+match="id:$KITTY_WINDOW_ID"
+saved=$(mktemp "${TMPDIR:-/tmp}/ssh-tint.XXXXXX") || exec "$real" "$@"
+if ! kitten @ get-colors --match "$match" > "$saved" 2>/dev/null; then
+    rm -f "$saved"
+    exec "$real" "$@"
+fi
+
+restore() {
+    kitten @ set-colors --match "$match" "$saved" >/dev/null 2>&1
+    rm -f "$saved"
+}
+# Keep this script alive through Ctrl+C so the colors always get restored.
+trap ':' INT QUIT
+trap 'restore; exit 129' HUP
+trap 'restore; exit 143' TERM
+
+kitten @ set-colors --match "$match" "$scheme" >/dev/null 2>&1
+SSH_TINT_ACTIVE=1 "$real" "$@"
+rc=$?
+restore
+exit "$rc"

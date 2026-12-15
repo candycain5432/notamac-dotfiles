@@ -1,0 +1,4 @@
+# AUR packages (installed with paru or yay if you have one). Only used by the
+# `matrix` and `bonsai` aliases in .zshrc, so skipping them is fine.
+unimatrix-git
+cbonsai

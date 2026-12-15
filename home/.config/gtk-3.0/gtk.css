@@ -1,0 +1,210 @@
+/* Written by theme_manager.py on every palette push. */
+/* Anything put here by hand is lost on the next one. */
+
+@define-color theme_bg_color #292b16;
+@define-color theme_fg_color #eef2f7;
+@define-color theme_base_color #292b16;
+@define-color theme_text_color #eef2f7;
+@define-color theme_selected_bg_color #858612;
+@define-color theme_selected_fg_color #11111b;
+@define-color insensitive_bg_color #292b16;
+@define-color insensitive_fg_color #94a1b2;
+@define-color insensitive_base_color #292b16;
+@define-color theme_unfocused_bg_color #2f311c;
+@define-color theme_unfocused_fg_color #94a1b2;
+@define-color theme_unfocused_base_color #2f311c;
+@define-color theme_unfocused_text_color #eef2f7;
+@define-color theme_unfocused_selected_bg_color #858612;
+@define-color theme_unfocused_selected_fg_color #11111b;
+@define-color borders #4f5141;
+@define-color unfocused_borders #4f5141;
+@define-color warning_color #f9e2af;
+@define-color error_color #f38ba8;
+@define-color success_color #a6e3a1;
+
+
+/* ── THE GROUND ──────────────────────────────────────────────────────── */
+
+window, dialog, messagedialog, assistant, .background {
+  background-color: @theme_bg_color;
+  color: @theme_fg_color;
+}
+
+
+/* ── WHAT IS RAISED OFF IT ───────────────────────────────────────────── */
+
+headerbar, .titlebar, menubar, toolbar, .toolbar, .primary-toolbar,
+searchbar, actionbar, infobar, statusbar, notebook > header,
+popover, popover.background, menu, .menu, .context-menu,
+tooltip, tooltip.background {
+  background-color: #353722;
+  background-image: none;
+  color: @theme_fg_color;
+  border-color: @borders;
+}
+
+
+/* ── THE VIEWS ───────────────────────────────────────────────────────── */
+
+.view, iconview, treeview.view, textview text, list, flowbox,
+.standard-view, .preview-pane {
+  background-color: @theme_base_color;
+  color: @theme_text_color;
+}
+
+
+/* ── AND THE SIDE PANE, WHICH IS A VIEW THAT IS RAISED ───────────────── */
+/* · after the views on purpose: a side pane holds one, and the later rule */
+/*   of equal weight is the one that wins */
+
+.sidebar, placessidebar, .shortcuts-pane, .tree-pane,
+.sidebar .view, .sidebar list, placessidebar list, placessidebar .view,
+.shortcuts-pane .view, .tree-pane .view {
+  background-color: #353722;
+  color: @theme_fg_color;
+}
+
+.sidebar, .shortcuts-pane, .tree-pane {
+  border-right: 1px solid @borders;
+}
+
+
+/* ── THE ACCENT, WHICH IS WHAT CARRIES MEANING ───────────────────────── */
+
+*:selected, *:selected:focus, .view:selected, treeview.view:selected,
+iconview:selected, list row:selected, menuitem:hover, selection {
+  background-color: @theme_selected_bg_color;
+  color: @theme_selected_fg_color;
+}
+
+check:checked, radio:checked, switch:checked {
+  background-color: @theme_selected_bg_color;
+  background-image: none;
+  border-color: @theme_selected_bg_color;
+  color: @theme_selected_fg_color;
+}
+
+progressbar progress, levelbar block.filled, scale highlight, scale fill {
+  background-color: @theme_selected_bg_color;
+}
+
+link, *:link { color: #969714; }
+
+
+/* ── FIELDS AND BUTTONS ──────────────────────────────────────────────── */
+
+entry, spinbutton, entry.search {
+  background-color: @theme_base_color;
+  background-image: none;
+  color: @theme_text_color;
+  border-color: @borders;
+}
+
+entry:focus { border-color: @theme_selected_bg_color; }
+
+button, combobox button {
+  background-color: #424431;
+  background-image: none;
+  color: @theme_fg_color;
+  border-color: @borders;
+  text-shadow: none;
+}
+
+button:hover { background-color: #353722; }
+button:disabled { color: @insensitive_fg_color; }
+
+button:checked, button:active {
+  background-color: @theme_selected_bg_color;
+  color: @theme_selected_fg_color;
+}
+
+/* · flat buttons get an explicit foreground as well as a background, or
+     symbolic icons on toolbars (satty's, for one) render invisible */
+button.flat, button.titlebutton, toolbar button, headerbar button,
+.toolbar button, .path-bar-button, .location-button, statusbar button {
+  background-color: transparent;
+  background-image: none;
+  border-color: transparent;
+  color: @theme_fg_color;
+}
+
+toolbar button:hover, headerbar button:hover, .toolbar button:hover,
+.path-bar-button:hover, .location-button:hover,
+.path-bar-button:checked, .location-button:checked {
+  background-color: #424431;
+  color: @theme_fg_color;
+}
+
+
+/* ── SEPARATORS AND SCROLLBARS ───────────────────────────────────────── */
+
+separator, paned > separator { background-color: @borders; }
+
+scrollbar { background-color: transparent; border-color: transparent; }
+scrollbar slider { background-color: @insensitive_fg_color; }
+scrollbar slider:hover { background-color: @theme_fg_color; }
+
+statusbar { border-top: 1px solid @borders; }
+
+/* ── THUNAR ──────────────────────────────────────────────────────────── */
+/* · Thunar's location bar is not a GtkToolbar and has no class to style, so
+     the view and the side pane draw the dividing line under it instead */
+.standard-view, .shortcuts-pane, .tree-pane {
+  border-top: 1px solid @borders;
+}
+
+/* · this one Thunar paints itself, from a named colour, so all it needs is
+     for the name to mean something */
+.split-view-inactive-pane .view { background-color: #2f311c; }
+
+
+/* ── Thunar: green see-through, matching kitty (#14301f @ 70%) and Zen ──
+   Added by hand. Note: impasto's theme_manager.py rewrites this file if it
+   ever runs again; restore from gtk.css.bak or re-add this block then. */
+window.thunar {
+    background-color: rgba(20, 48, 31, 0.70);
+    color: #eef2f7;
+}
+window.thunar .view,
+window.thunar treeview,
+window.thunar iconview,
+window.thunar scrolledwindow,
+window.thunar viewport,
+window.thunar placessidebar,
+window.thunar .sidebar,
+window.thunar list,
+window.thunar row,
+window.thunar paned,
+window.thunar notebook,
+window.thunar notebook > header,
+window.thunar notebook > stack,
+window.thunar headerbar,
+window.thunar .titlebar,
+window.thunar toolbar,
+window.thunar menubar,
+window.thunar statusbar {
+    background-color: transparent;
+    background-image: none;
+}
+window.thunar .sidebar,
+window.thunar placessidebar {
+    background-color: rgba(0, 0, 0, 0.12);
+}
+window.thunar toolbar,
+window.thunar menubar {
+    background-color: rgba(0, 0, 0, 0.10);
+}
+window.thunar .view:selected,
+window.thunar iconview:selected,
+window.thunar treeview:selected,
+window.thunar row:selected,
+window.thunar .view:selected:focus,
+window.thunar row:selected:focus {
+    background-color: rgba(142, 192, 124, 0.55);
+    color: #0f1f15;
+}
+window.thunar entry {
+    background-color: rgba(0, 0, 0, 0.25);
+    color: #eef2f7;
+}
+

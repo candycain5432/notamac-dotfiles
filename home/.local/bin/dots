@@ -1,0 +1,304 @@
+#!/usr/bin/env bash
+# dots: keep the dotfiles repo and the live config in step.
+#
+# Every path in the repo's `links` file is a symlink from your home folder into
+# the repo's home/ folder, so editing a config edits the repo. This script adds
+# and removes paths, (re)makes the links, and commits and pushes changes.
+# Run `dots help` for the commands.
+set -euo pipefail
+
+self=$(readlink -f -- "${BASH_SOURCE[0]}")
+DOTS=${DOTS_DIR:-$(cd -- "$(dirname -- "$self")/../../.." && pwd)}
+SRC="$DOTS/home"
+LINKS="$DOTS/links"
+BACKUP="${XDG_STATE_HOME:-$HOME/.local/state}/dots/backup/$(date +%Y%m%d-%H%M%S)"
+
+if [[ -t 1 ]]; then
+    bold=$'\e[1m' dim=$'\e[2m' red=$'\e[31m' green=$'\e[32m' yellow=$'\e[33m' reset=$'\e[0m'
+else
+    bold='' dim='' red='' green='' yellow='' reset=''
+fi
+say()  { printf '%s\n' "$*"; }
+ok()   { printf '%s✓%s %s\n' "$green" "$reset" "$*"; }
+warn() { printf '%s!%s %s\n' "$yellow" "$reset" "$*" >&2; }
+die()  { printf '%s✗%s %s\n' "$red" "$reset" "$*" >&2; exit 1; }
+
+[[ -d $SRC && -f $LINKS ]] || die "$DOTS doesn't look like the dotfiles repo (no home/ or links)"
+
+# Patterns that look like keys, tokens or private links. `dots add` and
+# `dots save` refuse files that match unless given --force.
+SECRET_RE='gh[pousr]_[A-Za-z0-9]{20,}|github_pat_[A-Za-z0-9_]{20,}|sk-[A-Za-z0-9_-]{20,}|AKIA[0-9A-Z]{16}|AIza[0-9A-Za-z_-]{35}|xox[abprs]-[A-Za-z0-9-]{10,}|-----BEGIN [A-Z ]*PRIVATE KEY-----|calendar\.google\.com/calendar/ical/[^"[:space:]]*/private-'
+
+# The entries of the links file, one per line, without comments or blanks.
+entries() {
+    local line
+    while IFS= read -r line || [[ -n $line ]]; do
+        line=${line%%#*}
+        line="${line#"${line%%[![:space:]]*}"}"
+        line="${line%"${line##*[![:space:]]}"}"
+        [[ -n $line ]] && printf '%s\n' "$line"
+    done < "$LINKS"
+}
+
+listed() { entries | grep -qxF -- "$1"; }
+
+# A path given on the command line, relative to $HOME (symlinks not followed).
+relpath() {
+    local abs
+    abs=$(realpath -s -- "$1")
+    [[ $abs == "$HOME"/* ]] || die "$1 isn't inside your home folder"
+    printf '%s' "${abs#"$HOME"/}"
+}
+
+# Put the link $HOME/$rel -> $SRC/$rel in place. Whatever was there before is
+# moved to $BACKUP. The swap is atomic where mv --exchange works, so programs
+# watching their config (Hyprland, Quickshell, kitty) never see it missing.
+link_one() {
+    local rel=$1 src="$SRC/$1" dst="$HOME/$1"
+    if [[ ! -e $src && ! -L $src ]]; then
+        warn "$rel is in links but not in the repo; skipped"
+        return 1
+    fi
+    if [[ -L $dst && $(readlink -- "$dst") == "$src" ]]; then
+        return 0
+    fi
+    mkdir -p -- "$(dirname -- "$dst")"
+    if [[ ! -e $dst && ! -L $dst ]]; then
+        ln -s -- "$src" "$dst"
+        ok "linked $rel"
+        return 0
+    fi
+    mkdir -p -- "$(dirname -- "$BACKUP/$rel")"
+    local tmp="$dst.dots-new.$$"
+    ln -s -- "$src" "$tmp"
+    if mv --exchange --no-target-directory -- "$tmp" "$dst" 2>/dev/null; then
+        mv -- "$tmp" "$BACKUP/$rel"
+    else
+        rm -f -- "$tmp"
+        mv -- "$dst" "$BACKUP/$rel"
+        ln -s -- "$src" "$dst"
+    fi
+    ok "linked $rel ${dim}(old one saved in $BACKUP)${reset}"
+}
+
+scan_paths() {  # scan_paths <path>...: print lines that look like secrets
+    grep -rInE --exclude-dir=.git -- "$SECRET_RE" "$@" 2>/dev/null | cut -c1-200 || true
+}
+
+cmd_link() {
+    local rel bad=0
+    while IFS= read -r rel; do
+        link_one "$rel" || bad=1
+    done < <(entries)
+    [[ -d $BACKUP ]] && say "Anything that was in the way is in $BACKUP"
+    if (( bad )); then warn "some links were skipped (see above)"; else ok "all links in place"; fi
+    return $bad
+}
+
+cmd_add() {
+    local force=0 p
+    local -a paths=()
+    for p in "$@"; do
+        case $p in
+            -f|--force) force=1 ;;
+            *) paths+=("$p") ;;
+        esac
+    done
+    (( ${#paths[@]} )) || die "usage: dots add [--force] <file or folder>..."
+    local added=0
+
+    for p in "${paths[@]}"; do
+        local abs rel
+        abs=$(realpath -s -- "$p")
+        rel=$(relpath "$p")
+        [[ -e $abs || -L $abs ]] || die "$p doesn't exist"
+        if [[ $(readlink -f -- "$abs") == "$DOTS"/* ]]; then
+            if [[ -L $abs ]]; then
+                say "$rel is already in the repo"
+            else
+                say "$rel is already in the repo (inside a linked folder): just edit it and run dots save"
+            fi
+            continue
+        fi
+        if [[ $abs == "$DOTS" || $abs == "$DOTS"/* || "$DOTS" == "$abs"/* ]]; then
+            die "$p contains the repo itself"
+        fi
+        local inside
+        inside=$(entries | awk -v p="$rel/" 'index($0, p) == 1' | head -3)
+        [[ -z $inside ]] || die "$rel already has tracked paths inside it:"$'\n'"$inside"$'\n'"Run dots rm on those first, then add the whole folder."
+        if [[ -d $abs ]] && find -L "$abs" -name .git -print -quit 2>/dev/null | grep -q .; then
+            die "$p contains a git repository; add the files you want from it instead"
+        fi
+        local hits size
+        hits=$(scan_paths "$abs")
+        if [[ -n $hits && $force == 0 ]]; then
+            printf '%s\n' "$hits" >&2
+            die "$p looks like it holds a key, token or private link (above). This repo is public. Remove it first, or run dots add --force if you're sure."
+        fi
+        size=$(du -sLm -- "$abs" | cut -f1)
+        (( size < 20 )) || warn "$rel is ${size} MB: big files make the repo slow to clone"
+
+        mkdir -p -- "$(dirname -- "$SRC/$rel")"
+        rm -rf -- "${SRC:?}/$rel"
+        if [[ -L $abs ]]; then
+            cp -rL -- "$abs" "$SRC/$rel"
+        else
+            cp -a -- "$abs" "$SRC/$rel"
+        fi
+        link_one "$rel"
+        listed "$rel" || printf '%s\n' "$rel" >> "$LINKS"
+        git -C "$DOTS" add -- "$SRC/$rel" "$LINKS"
+        added=1
+    done
+    (( added )) && say "Run ${bold}dots save${reset} to commit and push."
+    return 0
+}
+
+cmd_rm() {
+    (( $# )) || die "usage: dots rm <file or folder>..."
+    local p
+    for p in "$@"; do
+        local rel dst
+        rel=$(relpath "$p")
+        dst="$HOME/$rel"
+        listed "$rel" || die "$rel isn't in links (only whole entries can be removed)"
+        # Put a real copy back where the link was, then drop it from the repo.
+        if [[ -L $dst && $(readlink -- "$dst") == "$SRC/$rel" ]]; then
+            local tmp="$dst.dots-copy.$$"
+            cp -a -- "$SRC/$rel" "$tmp"
+            if mv --exchange --no-target-directory -- "$tmp" "$dst" 2>/dev/null; then
+                rm -f -- "$tmp"
+            else
+                rm -f -- "$dst"
+                mv -- "$tmp" "$dst"
+            fi
+        fi
+        local keep
+        keep=$(grep -vxF -- "$rel" "$LINKS" || true)
+        printf '%s\n' "$keep" > "$LINKS"
+        git -C "$DOTS" rm -r -q --cached --ignore-unmatch -- "$SRC/$rel"
+        rm -rf -- "${SRC:?}/$rel"
+        git -C "$DOTS" add -- "$LINKS"
+        ok "$rel is no longer tracked (your copy stays where it was)"
+    done
+    say "Run ${bold}dots save${reset} to commit and push."
+}
+
+# A short commit message from the staged paths: "Update shell, hypr, kitty".
+auto_message() {
+    git -C "$DOTS" diff --cached --name-only | awk -F/ '
+        $1 == "home" && $2 == ".config" && $3 == "quickshell" { a = "shell"; }
+        $1 == "home" && $2 == ".config" && $3 == "lickintosh" { a = "shell settings"; }
+        $1 == "home" && $2 == ".config" && $3 != "quickshell" && $3 != "lickintosh" { a = $3; }
+        $1 == "home" && $2 == ".local" && $3 == "bin" { a = $4; }
+        $1 == "home" && $2 == ".local" && $3 == "share" { a = $4; }
+        $1 == "home" && $2 != ".config" && $2 != ".local" { a = $2; }
+        $1 != "home" { a = $1; }
+        !(a in seen) { seen[a] = 1; list = list (list == "" ? "" : ", ") a; }
+        END { print "Update " list }'
+}
+
+cmd_save() {
+    local force=0 msg=""
+    while (( $# )); do
+        case $1 in
+            -f|--force) force=1 ;;
+            -m) shift; msg=${1:-} ;;
+            *) msg="${msg:+$msg }$1" ;;
+        esac
+        shift
+    done
+    cd "$DOTS"
+    git add -A
+    if git diff --cached --quiet; then
+        say "Nothing to save."
+        return 0
+    fi
+    local hits big
+    hits=$(git diff --cached -U0 --no-color | grep -E '^\+' | grep -E -- "$SECRET_RE" | cut -c1-200 || true)
+    if [[ -n $hits && $force == 0 ]]; then
+        printf '%s\n' "$hits" >&2
+        die "these new lines look like a key, token or private link, and this repo is public. Remove them (they're still staged: git -C $DOTS restore --staged <file>), or run dots save --force if you're sure."
+    fi
+    big=$(git diff --cached --name-only -z --diff-filter=AM | xargs -0 -r du -m -- 2>/dev/null | awk '$1 >= 95 { print "  " $2 " (" $1 " MB)" }')
+    [[ -z $big ]] || die "GitHub refuses files over 100 MB:"$'\n'"$big"
+    git status --short
+    [[ -n $msg ]] || msg=$(auto_message)
+    git commit -q -m "$msg"
+    ok "committed: $msg"
+    if git remote get-url origin >/dev/null 2>&1; then
+        if git rev-parse --abbrev-ref --symbolic-full-name '@{u}' >/dev/null 2>&1; then
+            git push -q
+        else
+            git push -q -u origin HEAD
+        fi
+        ok "pushed to $(git remote get-url origin)"
+    else
+        warn "no remote called origin, so nothing was pushed"
+    fi
+}
+
+cmd_status() {
+    git -C "$DOTS" status --short --branch
+    local rel src dst problems=0 n=0
+    while IFS= read -r rel; do
+        n=$((n + 1))
+        src="$SRC/$rel" dst="$HOME/$rel"
+        if [[ ! -e $src && ! -L $src ]]; then
+            warn "$rel: listed in links but missing from the repo"; problems=1
+        elif [[ ! -L $dst ]]; then
+            warn "$rel: not linked yet (run dots link)"; problems=1
+        elif [[ $(readlink -- "$dst") != "$src" ]]; then
+            warn "$rel: links somewhere else ($(readlink -- "$dst"))"; problems=1
+        fi
+    done < <(entries)
+    (( problems )) || ok "all $n links point into $DOTS"
+}
+
+cmd_diff() {  # paths may be given as they are in your home folder
+    local -a args=()
+    local a
+    for a in "$@"; do
+        if [[ $a != -* && -e $a ]]; then args+=("$(readlink -f -- "$a")"); else args+=("$a"); fi
+    done
+    git -C "$DOTS" diff "${args[@]}"
+}
+
+cmd_pull() {
+    git -C "$DOTS" pull --rebase --autostash
+    cmd_link
+}
+
+cmd_help() {
+    cat <<EOF
+${bold}dots${reset}: your dotfiles repo is $DOTS
+
+  ${bold}dots save${reset} [message]     commit every change and push (message is optional)
+  ${bold}dots add${reset} <path>...      start tracking a file or folder from your home folder
+  ${bold}dots rm${reset} <path>...       stop tracking it (your copy stays where it is)
+  ${bold}dots status${reset}             what changed, and whether every link is in place
+  ${bold}dots diff${reset} [path]        show the changes not saved yet
+  ${bold}dots log${reset}                recent saves
+  ${bold}dots pull${reset}               get changes made on another machine, then relink
+  ${bold}dots link${reset}               (re)make every link in the links file
+  ${bold}dots path${reset}               print the repo's location: cd "\$(dots path)"
+
+Tracked files are symlinks into the repo, so you edit them where they are as usual.
+EOF
+}
+
+cmd=${1:-help}
+(( $# )) && shift
+case $cmd in
+    save|commit)   cmd_save "$@" ;;
+    add)           cmd_add "$@" ;;
+    rm|remove)     cmd_rm "$@" ;;
+    status|st)     cmd_status ;;
+    diff)          cmd_diff "$@" ;;
+    log)           git -C "$DOTS" log --oneline --decorate -n "${1:-15}" ;;
+    pull|update)   cmd_pull ;;
+    link)          cmd_link ;;
+    path)          printf '%s\n' "$DOTS" ;;
+    help|-h|--help) cmd_help ;;
+    *) die "unknown command: $cmd (try dots help)" ;;
+esac

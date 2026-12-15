@@ -1,0 +1,31 @@
+#!/bin/sh
+# greetd's auto-login command (initial_session in /etc/greetd/config.toml).
+#
+# At boot the Touch Bar daemon (tiny-dfr) starts at about the same time as
+# greetd, and while it looks for the Touch Bar it briefly opens every graphics
+# card. If Hyprland asks for the main GPU (/dev/dri/card2) at that moment it gets
+# "Device or resource busy", aborts, and greetd falls back to the text login.
+# So wait until tiny-dfr is running, give it a moment to finish looking, and
+# start Hyprland again if it still dies during startup.
+
+if [ -e /usr/lib/systemd/system/tiny-dfr.service ]; then
+    i=0
+    while [ "$i" -lt 100 ] && ! systemctl is-active --quiet tiny-dfr.service; do
+        i=$((i + 1))
+        sleep 0.1
+    done
+    sleep 1
+fi
+
+tries=0
+while :; do
+    started=$(date +%s)
+    /usr/bin/start-hyprland
+    rc=$?
+    tries=$((tries + 1))
+    # A session that lasted 10 s or more ended on purpose (or crashed later): stop.
+    if [ $(( $(date +%s) - started )) -ge 10 ] || [ "$tries" -ge 3 ]; then
+        exit "$rc"
+    fi
+    sleep 2
+done

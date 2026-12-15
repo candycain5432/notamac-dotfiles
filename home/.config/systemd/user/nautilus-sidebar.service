@@ -1,0 +1,6 @@
+[Unit]
+Description=Rebuild the Nautilus sidebar layout (~/.local/bin/nautilus-sidebar-patch)
+
+[Service]
+Type=oneshot
+ExecStart=%h/.local/bin/nautilus-sidebar-patch

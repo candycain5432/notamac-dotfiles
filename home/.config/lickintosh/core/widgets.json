@@ -1,0 +1,26 @@
+{
+    "desktop": [
+    ],
+    "desktopSort": "name",
+    "iconPositions": [
+    ],
+    "notifCenter": [
+        {
+            "id": "w_default_weather",
+            "size": "m",
+            "type": "weather",
+            "x": 0,
+            "y": 0
+        },
+        {
+            "id": "w_1797126953210",
+            "size": "m",
+            "theme": "glass",
+            "type": "quote",
+            "variant": "",
+            "x": 0,
+            "y": 0
+        }
+    ],
+    "showHidden": false
+}

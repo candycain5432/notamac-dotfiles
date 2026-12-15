@@ -1,0 +1,14 @@
+#!/bin/sh
+# Lock once per login, as soon as the lickintosh shell answers IPC.
+# Replaces lickintosh's "Lock at startup" option, which left the bar/dock hidden after unlocking.
+m="${XDG_RUNTIME_DIR:-/tmp}/lickintosh-boot-locked"
+[ -e "$m" ] && exit 0
+i=0
+while [ "$i" -lt 150 ]; do
+    if qs -c lickintosh ipc call lock isLocked >/dev/null 2>&1; then
+        : > "$m"
+        exec qs -c lickintosh ipc call lock lock
+    fi
+    i=$((i + 1))
+    sleep 0.1
+done

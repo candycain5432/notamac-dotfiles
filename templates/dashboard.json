@@ -1,0 +1,14 @@
+{
+  "_help": "Paste your Google Calendar private iCal link between the quotes of icalUrl. Google Calendar (web) -> Settings -> click your calendar on the left -> 'Secret address in iCal format'. Keep it private: anyone with it can read your calendar.",
+  "icalUrl": "",
+  "enabled": true,
+  "widgets": {
+    "clock": true,
+    "weather": true,
+    "tasks": true,
+    "media": true,
+    "agenda": true,
+    "system": true,
+    "github": true
+  }
+}
