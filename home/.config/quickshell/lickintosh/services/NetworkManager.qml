@@ -14,6 +14,9 @@ Singleton {
     readonly property list<AccessPoint> networksKnown: []
     readonly property AccessPoint active:              networks.find(function(n) { return n.active }) || null
     property bool wifiEnabled:                         true
+    // The first listing has come back. Until then an empty list means "still looking", not
+    // "nothing found": nmcli waits for a fresh scan, which takes a few seconds.
+    property bool networksListed:                      false
     readonly property bool scanning:                   _rescanBackground.running
     readonly property bool busy:                       _connect.running
                                                          || _connectFresh.running
@@ -252,6 +255,39 @@ Singleton {
         _rescanBackground.running = true
     }
 
+    // Restart the Wi-Fi chip: wifi-reset.service reloads its driver (brcmfmac). The BCM4377
+    // firmware sometimes freezes while scanning; ~/wifi-fix/watchdog installs the service, a
+    // watchdog that runs it on its own, and a polkit rule so this needs no password.
+    readonly property bool wifiRestarting: _restartWifi.running
+    property bool wifiRestartFailed: false
+
+    function restartWifi() {
+        if (_restartWifi.running) return
+        root.wifiRestartFailed = false
+        _restartWifi.running = true
+    }
+
+    Process {
+        id: _restartWifi
+        command: ["systemctl", "start", "wifi-reset.service"]
+        stderr: StdioCollector { id: _restartWifiErr }
+        onExited: (exitCode, exitStatus) => {
+            if (exitCode !== 0) {
+                console.warn("[wifi] restart failed: " + _restartWifiErr.text.trim())
+                root.wifiRestartFailed = true
+                _restartWifiFailedTimer.restart()
+            }
+            _getNetworks.running = true
+            _getKnown.running    = true
+        }
+    }
+
+    Timer {
+        id: _restartWifiFailedTimer
+        interval: 6000
+        onTriggered: root.wifiRestartFailed = false
+    }
+
     Timer {
         id: _connectTimeoutTimer
         interval: 40000
@@ -417,6 +453,7 @@ Singleton {
                 }
 
                 var next    = Object.values(map)
+                Qt.callLater(function() { root.networksListed = true })
                 var current = root.networks
 
                 for (var k = current.length - 1; k >= 0; k--) {

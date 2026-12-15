@@ -26,8 +26,10 @@ Scope {
         ? "" : GlassWallpaper.desktopVideoPath
     readonly property bool wallpaperFromVideo: root.followedVideoPath.length > 0
 
-    // The video the lock surface plays over the still, "" for a still image only.
-    readonly property string videoSource: ShellConfig.options.lockscreen.videoWallpaper ? root.followedVideoPath : ""
+    // The video the lock surface plays over the still, "" for a still image only (also on battery
+    // with Settings › Wallpaper › "Pause on battery" on).
+    readonly property string videoSource: ShellConfig.options.lockscreen.videoWallpaper && !GlassWallpaper.videoBatteryPaused
+        ? root.followedVideoPath : ""
 
     readonly property string wallpaperRawPath: {
         const configured = ShellConfig.options.wallpaper.lockscreenPath

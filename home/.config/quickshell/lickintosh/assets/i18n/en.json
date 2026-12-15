@@ -950,5 +950,20 @@
  "Fond seulement : le texte reste net. Les fenêtres déjà ouvertes changent quand vous rouvrez l'app.": "Background only: text stays solid. Windows already open change when you reopen the app.",
  "Espaces de travail": "Workspaces",
  "Lire le fond d'écran vidéo": "Play video wallpaper",
- "Si le fond du bureau est une vidéo, l'écran de verrouillage la lit aussi. Désactivé : une image fixe de la vidéo. Sans effet si une image est choisie pour l'écran de verrouillage.": "If the desktop wallpaper is a video, the lock screen plays it too. Off: a still frame of the video. Has no effect if an image is chosen for the lock screen."
+ "Si le fond du bureau est une vidéo, l'écran de verrouillage la lit aussi. Désactivé : une image fixe de la vidéo. Sans effet si une image est choisie pour l'écran de verrouillage.": "If the desktop wallpaper is a video, the lock screen plays it too. Off: a still frame of the video. Has no effect if an image is chosen for the lock screen.",
+ "Claude Code (abonnement Claude)": "Claude Code (Claude subscription)",
+ "Utilise le compte avec lequel Claude Code est connecté (ton abonnement Claude) : pas de clé API. Si ça ne répond pas, lance `claude` dans un terminal et connecte-toi avec /login.": "Uses the account Claude Code is logged in with (your Claude subscription): no API key needed. If it doesn't answer, run `claude` in a terminal and log in with /login.",
+ "Modèles : sonnet, opus, haiku ou fable. Il cherche sur le web tout seul quand il en a besoin. Les commandes et les fichiers passent par les actions du panneau, que tu confirmes une par une.": "Models: sonnet, opus, haiku or fable. It searches the web on its own when it needs to. Commands and files go through the panel's actions, which you approve one by one.",
+ "commande `claude` introuvable — installe Claude Code, puis lance `claude` une fois pour te connecter": "`claude` command not found — install Claude Code, then run `claude` once to log in",
+ "arrêt inattendu (code %1)": "stopped unexpectedly (code %1)",
+ "Recherche sur le web…": "Searching the web…",
+ "Mettre en pause sur batterie": "Pause on battery",
+ "Sur batterie, la vidéo s'arrête sur l'image en cours pour économiser l'énergie, et reprend une fois l'ordinateur branché. L'écran de verrouillage affiche alors une image fixe.": "On battery, the video stops on its current frame to save power, and resumes once you plug in. The lock screen then shows a still frame.",
+ "Redémarrer le Wi-Fi": "Restart Wi-Fi",
+ "Redémarrage du Wi-Fi…": "Restarting Wi-Fi…",
+ "Impossible de redémarrer le Wi-Fi": "Couldn't restart Wi-Fi",
+ "Aucun réseau trouvé": "No networks found",
+ "Redémarrage…": "Restarting…",
+ "Si le Wi-Fi ne trouve plus aucun réseau, cela relance la puce Wi-Fi. La connexion est coupée quelques secondes.": "If Wi-Fi stops finding any networks, this restarts the Wi-Fi chip. You're disconnected for a few seconds.",
+ "Recherche de réseaux…": "Looking for networks…"
 }

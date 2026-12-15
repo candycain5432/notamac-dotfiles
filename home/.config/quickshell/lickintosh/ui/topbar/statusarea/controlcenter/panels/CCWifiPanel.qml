@@ -113,7 +113,7 @@ Item {
             Layout.leftMargin:           20
             Layout.rightMargin:          20
             height: 1
-            color:  "#20ffffff"
+            color:  Theme.separator
         }
 
         ScrollView {
@@ -133,7 +133,7 @@ Item {
                 contentItem: Rectangle {
                     implicitWidth: 4
                     radius: 2
-                    color: "#50ffffff"
+                    color: Theme.scrollbar
                     opacity: _vbar.pressed ? 0.9 : (_vbar.hovered ? 0.7 : 0.0)
                     Behavior on opacity { NumberAnimation { duration: ShellMotion.effects(0.75) } }
                 }
@@ -200,7 +200,7 @@ Item {
                 Rectangle {
                     width:   parent.width - 40
                     height:  1
-                    color:   "#10ffffff"
+                    color:   Theme.separator
                     anchors.horizontalCenter: parent.horizontalCenter
                     opacity: _otherNets.count > 0 ? 1 : 0
                     Behavior on opacity { NumberAnimation { duration: ShellMotion.fade(); easing.type: Easing.BezierSpline; easing.bezierCurve: ShellMotion.effectsCurve } }
@@ -209,7 +209,9 @@ Item {
                 Item {
                     id:      _otherHeader
                     width:   parent.width
-                    property bool _shown: false
+                    // Open by itself while not connected, so the networks around are in view (once
+                    // they're listed: before that, the active network isn't known either).
+                    property bool _shown: NetworkManager.networksListed && NetworkManager.active === null
                     height:  _otherNets.count > 0 ? 38 : 0
                     opacity: _otherNets.count > 0 ? 1 : 0
                     clip:    true
@@ -262,6 +264,18 @@ Item {
                     }
                 }
 
+                // Nothing in range, or the Wi-Fi chip froze: "Restart Wi-Fi" below is the cure for that.
+                CFText {
+                    property bool shown: NetworkManager.wifiEnabled && NetworkManager.networks.length === 0
+                    text:           NetworkManager.networksListed ? I18n.tr("Aucun réseau trouvé") : I18n.tr("Recherche de réseaux…")
+                    font.pixelSize: 13
+                    gray:           true
+                    visible:        shown
+                    leftPadding:    20
+                    topPadding:     6
+                    bottomPadding:  6
+                }
+
                 Item { width: parent.width; height: 8 }
             }
         }
@@ -271,7 +285,31 @@ Item {
             Layout.leftMargin:  20
             Layout.rightMargin: 20
             height: 1
-            color:  "#10ffffff"
+            color:  Theme.separator
+        }
+
+        // Reloads the Wi-Fi driver when the chip's firmware freezes (see NetworkManager.restartWifi).
+        Item {
+            Layout.fillWidth: true
+            height: 44
+
+            CFText {
+                text: NetworkManager.wifiRestarting ? I18n.tr("Redémarrage du Wi-Fi…")
+                    : (NetworkManager.wifiRestartFailed ? I18n.tr("Impossible de redémarrer le Wi-Fi")
+                    : I18n.tr("Redémarrer le Wi-Fi"))
+                font.pixelSize: 14
+                gray:           true
+                anchors.left:           parent.left
+                anchors.leftMargin:     20
+                anchors.verticalCenter: parent.verticalCenter
+            }
+
+            MouseArea {
+                anchors.fill: parent
+                enabled:      !NetworkManager.wifiRestarting
+                cursorShape:  enabled ? Qt.PointingHandCursor : Qt.ArrowCursor
+                onClicked:    NetworkManager.restartWifi()
+            }
         }
 
         Item {
@@ -337,7 +375,7 @@ Item {
             anchors.fill:    parent
             anchors.margins: 4
             radius:          10
-            color:           _nr._hovered && !_nr._showPassword ? "#15ffffff" : "transparent"
+            color:           _nr._hovered && !_nr._showPassword ? Theme.fillHover : "transparent"
         }
 
         RowLayout {
@@ -354,12 +392,12 @@ Item {
                 width:  30
                 height: 30
                 radius: 15
-                color:  _nr.isActive ? "#fff" : "#25ffffff"
+                color:  _nr.isActive ? Theme.accent : Theme.fillControl
                 CFVI {
                     anchors.centerIn: parent
                     icon:  _nr.signalIcon
                     size:  root.iconSize
-                    color: _nr.isActive ? Theme.accent : "#fff"
+                    color: _nr.isActive ? Theme.onAccent : Theme.textPrimary
                 }
             }
 
@@ -401,7 +439,7 @@ Item {
             anchors.leftMargin:  64
             anchors.rightMargin: 20
             text:                _nr._failMsg
-            color:               "#FF6B6B"
+            color:               Theme.danger
             font.pixelSize:      11
             wrapMode:            Text.WordWrap
         }
@@ -422,7 +460,7 @@ Item {
                 id: _errorText
                 visible:        _nr._showError
                 text:           I18n.tr("Mot de passe incorrect, réessayez")
-                color:          "#FF6B6B"
+                color:          Theme.danger
                 font.pixelSize: 11
                 anchors.top:        parent.top
                 anchors.left:       parent.left
@@ -444,13 +482,13 @@ Item {
                 font.pixelSize:          13
                 font.family:             "SF Pro Text"
                 renderType:              Text.NativeRendering
-                selectionColor:          "#50ffffff"
-                selectedTextColor:       "#ffffff"
-                placeholderTextColor:    "#60ffffff"
+                selectionColor:          Theme.accent
+                selectedTextColor:       Theme.onAccent
+                placeholderTextColor:    Theme.textTertiary
                 background: Rectangle {
                     radius:       8
-                    color:        Qt.rgba(1, 1, 1, 0.12)
-                    border.color: _nr._showError ? Qt.rgba(1, 0.42, 0.42, 0.5) : Qt.rgba(1, 1, 1, 0.18)
+                    color:        Theme.fillControl
+                    border.color: _nr._showError ? Theme.danger : Theme.controlRim
                     border.width: 1
                 }
                 onAccepted: {
@@ -473,7 +511,7 @@ Item {
                 width:  72
                 height: 32
                 radius: 8
-                color:  Qt.rgba(0.11, 0.47, 1, 0.85)
+                color:  Theme.accent
 
                 CFText {
                     anchors.centerIn: parent
@@ -541,7 +579,7 @@ Item {
         height: 32
         radius: 6
         property bool _hov: false
-        color: _ci._hov ? "#18ffffff" : "transparent"
+        color: _ci._hov ? Theme.fillHover : "transparent"
 
         CFText {
             anchors.left: parent.left
@@ -550,7 +588,7 @@ Item {
             text: _ci.label
             font.pixelSize: 13
             font.weight: Font.Bold
-            color: _ci.destructive ? "#FF6B6B" : "#fff"
+            color: _ci.destructive ? Theme.danger : Theme.textPrimary
         }
 
         MouseArea {
@@ -584,7 +622,7 @@ Item {
             width: 170
             radius: 10
             color: Theme.popup("#e6202020")
-            border.color: "#20ffffff"
+            border.color: Theme.controlRim
             border.width: 1
             implicitHeight: _wifiCtxCol.implicitHeight + 8
             height: implicitHeight

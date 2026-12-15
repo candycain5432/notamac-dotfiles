@@ -50,8 +50,8 @@ ContentPage {
                 Layout.minimumWidth: 60
                 Layout.preferredHeight: 26
                 radius: 7
-                color: _refreshMouse.containsMouse ? "#24ffffff" : "#18ffffff"
-                border.color: "#14ffffff"
+                color: _refreshMouse.containsMouse ? Theme.fillControlHover : Theme.fillControl
+                border.color: Theme.controlRim
                 border.width: 1
                 clip: true
 
@@ -145,7 +145,7 @@ ContentPage {
                             width: parent.width
                             height: 28
                             radius: 6
-                            color: _modeRowMouse.containsMouse ? "#14ffffff" : "transparent"
+                            color: _modeRowMouse.containsMouse ? Theme.fillHover : "transparent"
 
                             CFText {
                                 anchors.left: parent.left
@@ -228,8 +228,8 @@ ContentPage {
                         Layout.minimumWidth: 110
                         Layout.preferredHeight: 28
                         radius: 7
-                        color: "#18ffffff"
-                        border.color: "#14ffffff"
+                        color: Theme.fillControl
+                        border.color: Theme.controlRim
                         border.width: 1
                         clip: true
 
@@ -282,7 +282,7 @@ ContentPage {
                             width: parent.width
                             height: 30
                             radius: 6
-                            color: _transformRowMouse.containsMouse ? "#14ffffff" : "transparent"
+                            color: _transformRowMouse.containsMouse ? Theme.fillHover : "transparent"
 
                             CFText {
                                 anchors.left: parent.left
@@ -361,8 +361,8 @@ ContentPage {
                         Layout.minimumWidth: 120
                         Layout.preferredHeight: 28
                         radius: 7
-                        color: "#18ffffff"
-                        border.color: "#14ffffff"
+                        color: Theme.fillControl
+                        border.color: Theme.controlRim
                         border.width: 1
                         clip: true
 
@@ -416,7 +416,7 @@ ContentPage {
                             width: parent.width
                             height: 30
                             radius: 6
-                            color: _cmRowMouse.containsMouse ? "#14ffffff" : "transparent"
+                            color: _cmRowMouse.containsMouse ? Theme.fillHover : "transparent"
 
                             CFText {
                                 anchors.left: parent.left
@@ -509,8 +509,8 @@ ContentPage {
                         Layout.minimumWidth: 110
                         Layout.preferredHeight: 28
                         radius: 7
-                        color: "#18ffffff"
-                        border.color: "#14ffffff"
+                        color: Theme.fillControl
+                        border.color: Theme.controlRim
                         border.width: 1
                         clip: true
 
@@ -546,7 +546,7 @@ ContentPage {
 
                 Column {
                     Layout.fillWidth: true
-                    visible: _monSection.menuMirrorOpen
+                    visible: !!_monSection.menuMirrorOpen
                     spacing: 2
 
                     Rectangle {
@@ -554,7 +554,7 @@ ContentPage {
                         width: parent.width
                         height: 30
                         radius: 6
-                        color: _mirrorNoneMouse.containsMouse ? "#14ffffff" : "transparent"
+                        color: _mirrorNoneMouse.containsMouse ? Theme.fillHover : "transparent"
 
                         CFText {
                             anchors.left: parent.left
@@ -592,7 +592,7 @@ ContentPage {
                             width: parent.width
                             height: 30
                             radius: 6
-                            color: _mirrorRowMouse.containsMouse ? "#14ffffff" : "transparent"
+                            color: _mirrorRowMouse.containsMouse ? Theme.fillHover : "transparent"
 
                             CFText {
                                 anchors.left: parent.left
@@ -641,8 +641,8 @@ ContentPage {
                         Layout.minimumWidth: 70
                         Layout.preferredHeight: 28
                         radius: 7
-                        color: _resetMouse.containsMouse ? "#24ffffff" : "#18ffffff"
-                        border.color: "#14ffffff"
+                        color: _resetMouse.containsMouse ? Theme.fillControlHover : Theme.fillControl
+                        border.color: Theme.controlRim
                         border.width: 1
                         clip: true
 

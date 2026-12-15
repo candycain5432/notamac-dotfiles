@@ -24,12 +24,14 @@ Singleton {
 
     readonly property var modelsByProvider: ({
         anthropic: ["claude-sonnet-5", "claude-opus-5", "claude-fable-5", "claude-haiku-4-5"],
+        // Claude Code's model aliases: it maps them to the latest model of each kind.
+        "claude-code": ["sonnet", "opus", "haiku", "fable"],
         openai:    ["gpt-5.6-sol", "gpt-5.6-terra", "gpt-5.6-luna"],
         google:    ["gemini-3.6-flash", "gemini-3.5-flash", "gemini-3.5-flash-lite"],
         ollama:    []
     })
 
-    readonly property var builtinProviders: ["anthropic", "openai", "google", "ollama"]
+    readonly property var builtinProviders: ["anthropic", "claude-code", "openai", "google", "ollama"]
     readonly property var formats: ["anthropic", "openai-compat", "gemini"]
 
     function allProviders() {
@@ -70,7 +72,8 @@ Singleton {
     }
 
     function needsKey(providerId) {
-        return providerId !== "ollama" && AiConfig.getKey(providerId) === ""
+        // claude-code uses the account Claude Code is logged in with, not an API key.
+        return providerId !== "ollama" && providerId !== "claude-code" && AiConfig.getKey(providerId) === ""
     }
 
     function suggest(text) {

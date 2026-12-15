@@ -11,6 +11,7 @@ ContentPage {
 
     readonly property var _providers: [
         { id: "anthropic", label: I18n.tr("Anthropic (Claude)") },
+        { id: "claude-code", label: I18n.tr("Claude Code (abonnement Claude)") },
         { id: "openai",    label: I18n.tr("OpenAI") },
         { id: "google",    label: I18n.tr("Google (Gemini)") },
         { id: "ollama",    label: I18n.tr("Ollama (local)") }
@@ -57,8 +58,8 @@ ContentPage {
                 Layout.minimumWidth: 120
                 Layout.preferredHeight: 28
                 radius: 7
-                color: "#18ffffff"
-                border.color: "#14ffffff"
+                color: Theme.fillControl
+                border.color: Theme.controlRim
                 border.width: 1
                 clip: true
 
@@ -107,7 +108,7 @@ ContentPage {
                     width: parent.width
                     height: 30
                     radius: 6
-                    color: _providerRowMouse.containsMouse ? "#14ffffff" : "transparent"
+                    color: _providerRowMouse.containsMouse ? Theme.fillHover : "transparent"
 
                     CFText {
                         anchors.left: parent.left
@@ -124,7 +125,14 @@ ContentPage {
                         hoverEnabled: true
                         cursorShape: Qt.PointingHandCursor
                         onClicked: {
-                            AiConfig.set("provider", _providerRow.modelData.id)
+                            var pid = _providerRow.modelData.id
+                            // Claude Code takes its own model names (sonnet, opus…), the
+                            // Anthropic API doesn't: don't carry one over to the other.
+                            if (pid !== AiConfig.provider && (pid === "claude-code" || AiConfig.provider === "claude-code")) {
+                                var models = AiCommands.modelsFor(pid)
+                                if (models.length > 0) AiConfig.set("cloudModel", models[0])
+                            }
+                            AiConfig.set("provider", pid)
                             root._apiKeyDraft = AiConfig.getKey(_providerRow.modelData.id)
                             root._modelDraft = AiConfig.cloudModel
                             root._providerMenuOpen = false
@@ -137,7 +145,7 @@ ContentPage {
         RowLayout {
             Layout.fillWidth: true
             spacing: 10
-            visible: AiConfig.provider === "anthropic" || AiConfig.provider === "openai" || AiConfig.provider === "google"
+            visible: AiConfig.provider === "anthropic" || AiConfig.provider === "claude-code" || AiConfig.provider === "openai" || AiConfig.provider === "google"
 
             CFText {
                 text: I18n.tr("Modèle")
@@ -152,8 +160,8 @@ ContentPage {
                 Layout.minimumWidth: 140
                 Layout.preferredHeight: 28
                 radius: 7
-                color: "#18ffffff"
-                border.color: _modelInput.activeFocus ? "#3478f6" : "#14ffffff"
+                color: Theme.fillControl
+                border.color: _modelInput.activeFocus ? Theme.accent : Theme.controlRim
                 border.width: 1
 
                 TextInput {
@@ -176,6 +184,20 @@ ContentPage {
     }
 
     ContentSection {
+        title: I18n.tr("Claude Code")
+        visible: AiConfig.provider === "claude-code"
+
+        CFText {
+            text: I18n.tr("Utilise le compte avec lequel Claude Code est connecté (ton abonnement Claude) : pas de clé API. Si ça ne répond pas, lance `claude` dans un terminal et connecte-toi avec /login.")
+                  + "\n\n" + I18n.tr("Modèles : sonnet, opus, haiku ou fable. Il cherche sur le web tout seul quand il en a besoin. Les commandes et les fichiers passent par les actions du panneau, que tu confirmes une par une.")
+            font.pixelSize: 11
+            gray: true
+            Layout.fillWidth: true
+            wrapMode: Text.WordWrap
+        }
+    }
+
+    ContentSection {
         title: I18n.tr("Clé API")
         visible: AiConfig.provider === "anthropic" || AiConfig.provider === "openai" || AiConfig.provider === "google"
 
@@ -191,8 +213,8 @@ ContentPage {
                     Layout.fillWidth: true
                     Layout.preferredHeight: 32
                     radius: 7
-                    color: "#18ffffff"
-                    border.color: "#14ffffff"
+                    color: Theme.fillControl
+                    border.color: Theme.controlRim
                     border.width: 1
 
                     TextInput {
@@ -215,8 +237,8 @@ ContentPage {
                     Layout.preferredWidth: 32
                     Layout.preferredHeight: 32
                     radius: 7
-                    color: _eyeMouse.containsMouse ? "#24ffffff" : "#18ffffff"
-                    border.color: "#14ffffff"
+                    color: _eyeMouse.containsMouse ? Theme.fillControlHover : Theme.fillControl
+                    border.color: Theme.controlRim
                     border.width: 1
 
                     CFVI {
@@ -239,8 +261,8 @@ ContentPage {
                     Layout.preferredWidth: 32
                     Layout.preferredHeight: 32
                     radius: 7
-                    color: _deleteKeyMouse.containsMouse ? "#40ff453a" : "#18ffffff"
-                    border.color: "#14ffffff"
+                    color: _deleteKeyMouse.containsMouse ? "#40ff453a" : Theme.fillControl
+                    border.color: Theme.controlRim
                     border.width: 1
                     enabled: root._apiKeyDraft.length > 0
 
@@ -248,7 +270,7 @@ ContentPage {
                         anchors.centerIn: parent
                         icon: "notch/trash-2.svg"
                         size: 14
-                        color: _deleteKeyMouse.containsMouse ? "#ff453a" : "#a0ffffff"
+                        color: _deleteKeyMouse.containsMouse ? Theme.danger : Theme.textSecondary
                     }
 
                     MouseArea {
@@ -319,8 +341,8 @@ ContentPage {
                 Layout.minimumWidth: 110
                 Layout.preferredHeight: 28
                 radius: 7
-                color: "#18ffffff"
-                border.color: "#14ffffff"
+                color: Theme.fillControl
+                border.color: Theme.controlRim
                 border.width: 1
                 clip: true
                 enabled: AiConfig.ollamaModels.length > 0
@@ -360,8 +382,8 @@ ContentPage {
                 Layout.minimumWidth: 60
                 Layout.preferredHeight: 26
                 radius: 7
-                color: _refreshMouse.containsMouse ? "#24ffffff" : "#18ffffff"
-                border.color: "#14ffffff"
+                color: _refreshMouse.containsMouse ? Theme.fillControlHover : Theme.fillControl
+                border.color: Theme.controlRim
                 border.width: 1
                 clip: true
 
@@ -400,7 +422,7 @@ ContentPage {
                     width: parent.width
                     height: 30
                     radius: 6
-                    color: _ollamaModelRowMouse.containsMouse ? "#14ffffff" : "transparent"
+                    color: _ollamaModelRowMouse.containsMouse ? Theme.fillHover : "transparent"
 
                     CFText {
                         anchors.left: parent.left
@@ -554,8 +576,8 @@ ContentPage {
             Layout.fillWidth: true
             Layout.preferredHeight: 120
             radius: 8
-            color: "#18ffffff"
-            border.color: "#14ffffff"
+            color: Theme.fillControl
+            border.color: Theme.controlRim
             border.width: 1
             clip: true
 

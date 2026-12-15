@@ -80,8 +80,8 @@ ContentPage {
                 opacity: BluetoothState.isScanning ? 0.4 : 1.0
                 Behavior on opacity { NumberAnimation { duration: 150 } }
                 radius: 6
-                color: _rescanMouse.containsMouse ? "#22ffffff" : "#18ffffff"
-                border.color: "#14ffffff"
+                color: _rescanMouse.containsMouse ? Theme.fillControlHover : Theme.fillControl
+                border.color: Theme.controlRim
                 border.width: 1
                 Behavior on color { ColorAnimation { duration: 100 } }
 
@@ -133,7 +133,7 @@ ContentPage {
             anchors.fill: parent
             anchors.margins: 2
             radius: 10
-            color: _dr._hovered ? "#12ffffff" : "transparent"
+            color: _dr._hovered ? Theme.fillHover : "transparent"
             Behavior on color { ColorAnimation { duration: 100 } }
         }
 
@@ -147,13 +147,13 @@ ContentPage {
                 Layout.preferredWidth: 34
                 Layout.preferredHeight: 34
                 radius: 17
-                color: _dr.dev && _dr.dev.connected ? "#fff" : "#25ffffff"
+                color: _dr.dev && _dr.dev.connected ? Theme.accent : Theme.fillControl
 
                 CFVI {
                     anchors.centerIn: parent
                     icon: _dr.dev ? BluetoothState.deviceIcon(_dr.dev) : "bluetooth/bluetooth.svg"
                     size: root.iconSize
-                    color: _dr.dev && _dr.dev.connected ? Theme.accent : "#fff"
+                    color: _dr.dev && _dr.dev.connected ? Theme.onAccent : Theme.textPrimary
                 }
             }
 
@@ -177,13 +177,13 @@ ContentPage {
                         id: statusLabel
                         text: _dr.dev ? BluetoothState.statusText(_dr.dev) : ""
                         font.pixelSize: 12
-                        color: _dr.dev && _dr.dev.connected ? "#4CD964" : "#888"
+                        color: _dr.dev && _dr.dev.connected ? Theme.success : Theme.textSecondary
                     }
 
                     CFText {
                         text: _dr.dev ? BluetoothState.batteryText(_dr.dev) : ""
                         font.pixelSize: 12
-                        color: "#888"
+                        color: Theme.textSecondary
                         visible: text.length > 0
                     }
                 }
@@ -201,8 +201,8 @@ ContentPage {
                 Layout.preferredWidth: 84
                 Layout.preferredHeight: 26
                 radius: 7
-                color: _optBtnMouse.containsMouse ? "#22ffffff" : "#18ffffff"
-                border.color: "#14ffffff"
+                color: _optBtnMouse.containsMouse ? Theme.fillControlHover : Theme.fillControl
+                border.color: Theme.controlRim
                 border.width: 1
                 Behavior on color { ColorAnimation { duration: 100 } }
 
@@ -258,7 +258,7 @@ ContentPage {
         height: 32
         radius: 6
         property bool _hov: false
-        color: _ci._hov ? "#18ffffff" : "transparent"
+        color: _ci._hov ? Theme.fillHover : "transparent"
         Behavior on color { ColorAnimation { duration: 100 } }
 
         CFText {
@@ -268,7 +268,7 @@ ContentPage {
             text: _ci.label
             font.pixelSize: 13
             font.weight: Font.Bold
-            color: _ci.destructive ? "#FF6B6B" : "#fff"
+            color: _ci.destructive ? Theme.danger : Theme.textPrimary
         }
 
         MouseArea {
@@ -308,7 +308,7 @@ ContentPage {
             width: 170
             radius: 10
             color: Theme.popup("#e6202020")
-            border.color: "#20ffffff"
+            border.color: Theme.controlRim
             border.width: 1
             implicitHeight: _ctxCol.implicitHeight + 8
             height: implicitHeight

@@ -68,98 +68,100 @@ ContentPage {
             onToggled: function(value) { NetworkManager.enableWifi(value) }
         }
 
-        RowLayout {
-            id: _activeRow
+        // The connected network. Clicking it opens its details; right-click to disconnect or forget.
+        Item {
             Layout.fillWidth: true
             Layout.topMargin: 6
-            spacing: 10
+            implicitHeight: _activeRow.implicitHeight
             visible: NetworkManager.wifiEnabled
 
-            MouseArea {
+            RowLayout {
+                id: _activeRow
                 anchors.left: parent.left
-                anchors.right: _detailsBtn.visible ? _detailsBtn.left : parent.right
-                anchors.rightMargin: _detailsBtn.visible ? 10 : 0
-                anchors.top: parent.top
-                anchors.bottom: parent.bottom
-                z: 10
-                hoverEnabled: true
-                enabled: NetworkManager.active !== null
-                cursorShape: NetworkManager.active !== null ? Qt.PointingHandCursor : Qt.ArrowCursor
-                onClicked: {
-                    if (NetworkManager.active) {
-                        root._disconnectingSSID = NetworkManager.active.ssid
-                        NetworkManager.disconnectFromNetwork()
+                anchors.right: parent.right
+                spacing: 10
+
+                Rectangle {
+                    Layout.preferredWidth: 30
+                    Layout.preferredHeight: 30
+                    radius: 15
+                    color: NetworkManager.active ? Theme.accent : Theme.fillControl
+
+                    CFVI {
+                        anchors.centerIn: parent
+                        icon: root._signalIcon(NetworkManager.active)
+                        size: root.iconSize
+                        color: NetworkManager.active ? Theme.onAccent : Theme.textSecondary
+                    }
+                }
+
+                Column {
+                    Layout.fillWidth: true
+                    spacing: 1
+
+                    CFText {
+                        text: NetworkManager.active ? NetworkManager.active.ssid
+                              : (NetworkManager.wifiEnabled ? I18n.tr("Non connecté") : I18n.tr("Wi-Fi désactivé"))
+                        font.pixelSize: 14
+                        color: Theme.textPrimary
+                    }
+
+                    CFText {
+                        text: I18n.tr("Connecté")
+                        font.pixelSize: 12
+                        color: Theme.success
+                        visible: NetworkManager.active !== null
+                    }
+                }
+
+                CFVI {
+                    icon: "lock.svg"
+                    size: 13
+                    gray: true
+                    visible: NetworkManager.active !== null && NetworkManager.active.isSecure
+                }
+
+                Rectangle {
+                    id: _detailsBtn
+                    visible: NetworkManager.active !== null
+                    Layout.preferredWidth: 70
+                    Layout.preferredHeight: 28
+                    radius: 8
+                    color: _detailsBtnMouse.containsMouse ? Theme.fillControlHover : Theme.fillControl
+                    border.color: Theme.controlRim
+                    border.width: 1
+                    Behavior on color { ColorAnimation { duration: 100 } }
+
+                    CFText {
+                        anchors.centerIn: parent
+                        text: I18n.tr("Détails…")
+                        font.pixelSize: 12
+                        color: Theme.textPrimary
+                    }
+
+                    MouseArea {
+                        id: _detailsBtnMouse
+                        anchors.fill: parent
+                        hoverEnabled: true
+                        cursorShape: Qt.PointingHandCursor
+                        onClicked: if (NetworkManager.active) root.openDetails(NetworkManager.active.ssid)
                     }
                 }
             }
 
-            Rectangle {
-                Layout.preferredWidth: 30
-                Layout.preferredHeight: 30
-                radius: 15
-                color: NetworkManager.active ? "#fff" : "#25ffffff"
-
-                CFVI {
-                    anchors.centerIn: parent
-                    icon: root._signalIcon(NetworkManager.active)
-                    size: root.iconSize
-                    color: NetworkManager.active ? Theme.accent : "#fff"
-                }
-            }
-
-            Column {
-                Layout.fillWidth: true
-                spacing: 1
-
-                CFText {
-                    text: NetworkManager.active ? NetworkManager.active.ssid
-                          : (NetworkManager.wifiEnabled ? I18n.tr("Non connecté") : I18n.tr("Wi-Fi désactivé"))
-                    font.pixelSize: 14
-                    color: Theme.textPrimary
-                }
-
-                CFText {
-                    text: NetworkManager.active ? I18n.tr("Connecté") : ""
-                    font.pixelSize: 12
-                    color: "#4CD964"
-                    visible: NetworkManager.active !== null
-                }
-            }
-
-            CFVI {
-                icon: "lock.svg"
-                size: 13
-                gray: true
-                visible: NetworkManager.active && NetworkManager.active.isSecure
-            }
-
-            Rectangle {
-                id: _detailsBtn
-                visible: NetworkManager.active !== null
-                Layout.preferredWidth: 70
-                Layout.preferredHeight: 28
-                radius: 8
-                color: _detailsBtnMouse.containsMouse ? "#22ffffff" : "#18ffffff"
-                border.color: "#14ffffff"
-                border.width: 1
-                Behavior on color { ColorAnimation { duration: 100 } }
-
-                CFText {
-                    anchors.centerIn: parent
-                    text: I18n.tr("Détails…")
-                    font.pixelSize: 12
-                    color: Theme.textPrimary
-                }
-
-                MouseArea {
-                    id: _detailsBtnMouse
-                    anchors.fill: parent
-                    hoverEnabled: true
-                    cursorShape: Qt.PointingHandCursor
-                    onClicked: {
-                        if (NetworkManager.active) {
-                            root.openDetails(NetworkManager.active.ssid)
-                        }
+            MouseArea {
+                anchors.fill: parent
+                anchors.rightMargin: _detailsBtn.visible ? _detailsBtn.width + 10 : 0
+                enabled: NetworkManager.active !== null
+                acceptedButtons: Qt.LeftButton | Qt.RightButton
+                cursorShape: enabled ? Qt.PointingHandCursor : Qt.ArrowCursor
+                onClicked: function(mouse) {
+                    if (!NetworkManager.active) return
+                    if (mouse.button === Qt.RightButton) {
+                        var pos = mapToItem(root, mouse.x, mouse.y)
+                        root.openContextMenu(NetworkManager.active, pos.x, pos.y)
+                    } else {
+                        root.openDetails(NetworkManager.active.ssid)
                     }
                 }
             }
@@ -167,38 +169,56 @@ ContentPage {
     }
 
     ContentSection {
-        title: I18n.tr("Réseau connu")
+        title: I18n.tr("Réseaux connus")
         visible: NetworkManager.wifiEnabled && root._knownNetworks.length > 0
+        contentSpacing: 0
 
         Repeater {
             model: root._knownNetworks
             delegate: NetRow {
                 required property var modelData
+                required property int index
                 Layout.fillWidth: true
                 net: modelData
                 isActive: false
+                showSeparator: index > 0
             }
         }
     }
 
     ContentSection {
         title: I18n.tr("Autres réseaux")
-        visible: NetworkManager.wifiEnabled && _otherNets.count > 0
+        visible: NetworkManager.wifiEnabled
+        contentSpacing: 0
 
         Repeater {
             id: _otherNets
             model: root._otherNetworks
             delegate: NetRow {
                 required property var modelData
+                required property int index
                 Layout.fillWidth: true
                 net: modelData
                 isActive: false
+                showSeparator: index > 0
             }
+        }
+
+        // Nothing in range, or the Wi-Fi chip froze: "Restart Wi-Fi" below is the cure for that.
+        CFText {
+            visible: _otherNets.count === 0
+            Layout.fillWidth: true
+            Layout.preferredHeight: root.rowHeight
+            verticalAlignment: Text.AlignVCenter
+            leftPadding: 4
+            text: NetworkManager.networksListed ? I18n.tr("Aucun réseau trouvé") : I18n.tr("Recherche de réseaux…")
+            font.pixelSize: 13
+            gray: true
         }
 
         RowLayout {
             Layout.fillWidth: true
-            Layout.topMargin: 4
+            Layout.topMargin: 8
 
             Item { Layout.fillWidth: true }
 
@@ -206,8 +226,8 @@ ContentPage {
                 Layout.preferredWidth: 76
                 Layout.preferredHeight: 28
                 radius: 8
-                color: _otherBtnMouse.containsMouse ? "#22ffffff" : "#18ffffff"
-                border.color: "#14ffffff"
+                color: _otherBtnMouse.containsMouse ? Theme.fillControlHover : Theme.fillControl
+                border.color: Theme.controlRim
                 border.width: 1
                 Behavior on color { ColorAnimation { duration: 100 } }
 
@@ -232,16 +252,60 @@ ContentPage {
     ContentSection {
         title: ""
 
-        ConfigSwitch {
-            text: I18n.tr("Demander à rejoindre les réseaux")
-            description: I18n.tr("Les réseaux connus sont rejoints automatiquement. Si aucun réseau connu n'est disponible, vous devrez en choisir un manuellement.")
-            checked: false
-        }
+        // Reloads the Wi-Fi driver through wifi-reset.service (see NetworkManager.restartWifi).
+        RowLayout {
+            Layout.fillWidth: true
+            spacing: 12
 
-        ConfigSwitch {
-            text: I18n.tr("Demander à rejoindre les points d'accès")
-            description: I18n.tr("Permettre à cet appareil de découvrir automatiquement les points d'accès personnels à proximité quand aucun réseau Wi-Fi n'est disponible.")
-            checked: false
+            Column {
+                Layout.fillWidth: true
+                spacing: 2
+
+                CFText {
+                    text: I18n.tr("Redémarrer le Wi-Fi")
+                    font.pixelSize: 14
+                    color: Theme.textPrimary
+                    elide: Text.ElideRight
+                    width: parent.width
+                }
+
+                CFText {
+                    text: NetworkManager.wifiRestartFailed ? I18n.tr("Impossible de redémarrer le Wi-Fi")
+                        : I18n.tr("Si le Wi-Fi ne trouve plus aucun réseau, cela relance la puce Wi-Fi. La connexion est coupée quelques secondes.")
+                    font.pixelSize: 12
+                    color: NetworkManager.wifiRestartFailed ? Theme.danger : Theme.textSecondary
+                    wrapMode: Text.WordWrap
+                    width: parent.width
+                }
+            }
+
+            Rectangle {
+                Layout.preferredWidth: Math.max(90, _restartLabel.implicitWidth + 24)
+                Layout.preferredHeight: 28
+                radius: 8
+                color: _restartMouse.containsMouse && _restartMouse.enabled ? Theme.fillControlHover : Theme.fillControl
+                border.color: Theme.controlRim
+                border.width: 1
+                opacity: NetworkManager.wifiRestarting ? 0.6 : 1
+                Behavior on color { ColorAnimation { duration: 100 } }
+
+                CFText {
+                    id: _restartLabel
+                    anchors.centerIn: parent
+                    text: NetworkManager.wifiRestarting ? I18n.tr("Redémarrage…") : I18n.tr("Redémarrer")
+                    font.pixelSize: 12
+                    color: Theme.textPrimary
+                }
+
+                MouseArea {
+                    id: _restartMouse
+                    anchors.fill: parent
+                    hoverEnabled: true
+                    enabled: !NetworkManager.wifiRestarting
+                    cursorShape: enabled ? Qt.PointingHandCursor : Qt.ArrowCursor
+                    onClicked: NetworkManager.restartWifi()
+                }
+            }
         }
     }
 
@@ -311,6 +375,7 @@ ContentPage {
         id: _nr
         property var  net:      null
         property bool isActive: false
+        property bool showSeparator: false
         property bool _hovered: false
 
         readonly property string signalIcon: root._signalIcon(_nr.net)
@@ -332,9 +397,19 @@ ContentPage {
 
         Rectangle {
             anchors.fill:    parent
-            anchors.margins: 4
-            radius:          10
-            color:           _nr._hovered && !_nr._showPassword ? "#15ffffff" : "transparent"
+            anchors.margins: 3
+            radius:          8
+            color:           _nr._hovered && !_nr._showPassword ? Theme.fillHover : "transparent"
+        }
+
+        Rectangle {
+            visible: _nr.showSeparator
+            anchors.top: parent.top
+            anchors.left: parent.left
+            anchors.right: parent.right
+            anchors.leftMargin: 44
+            height: 1
+            color: Theme.separator
         }
 
         RowLayout {
@@ -349,13 +424,13 @@ ContentPage {
                 Layout.preferredWidth: 30
                 Layout.preferredHeight: 30
                 radius: 15
-                color: _nr.isActive ? "#fff" : "#25ffffff"
+                color: _nr.isActive ? Theme.accent : Theme.fillControl
 
                 CFVI {
                     anchors.centerIn: parent
                     icon: _nr.signalIcon
                     size: root.iconSize
-                    color: _nr.isActive ? Theme.accent : "#fff"
+                    color: _nr.isActive ? Theme.onAccent : Theme.textPrimary
                 }
             }
 
@@ -397,7 +472,7 @@ ContentPage {
             anchors.leftMargin: 44
             anchors.rightMargin: 12
             text: _nr._failMsg
-            color: "#FF6B6B"
+            color: Theme.danger
             font.pixelSize: 11
             wrapMode: Text.WordWrap
         }
@@ -416,7 +491,7 @@ ContentPage {
                 id: _errorText
                 visible: _nr._showError
                 text: NetworkManager.failureMessage(_nr.net ? _nr.net.ssid : "") || I18n.tr("Mot de passe incorrect, réessayez")
-                color: "#FF6B6B"
+                color: Theme.danger
                 font.pixelSize: 11
                 anchors.top:  parent.top
                 anchors.left: parent.left
@@ -437,13 +512,13 @@ ContentPage {
                 color: Theme.textPrimary
                 font.pixelSize: 13
                 renderType: Text.NativeRendering
-                selectionColor: "#50ffffff"
-                selectedTextColor: "#ffffff"
-                placeholderTextColor: "#60ffffff"
+                selectionColor: Theme.accent
+                selectedTextColor: Theme.onAccent
+                placeholderTextColor: Theme.textTertiary
                 background: Rectangle {
                     radius: 8
-                    color: Qt.rgba(1, 1, 1, 0.12)
-                    border.color: _nr._showError ? Qt.rgba(1, 0.42, 0.42, 0.5) : Qt.rgba(1, 1, 1, 0.18)
+                    color: Theme.fillControl
+                    border.color: _nr._showError ? Theme.danger : Theme.controlRim
                     border.width: 1
                 }
                 onAccepted: {
@@ -466,7 +541,7 @@ ContentPage {
                 width: 72
                 height: 32
                 radius: 8
-                color: _joinBtnMouse.containsMouse ? Qt.rgba(0.15, 0.51, 1, 0.9) : Qt.rgba(0.11, 0.47, 1, 0.85)
+                color: _joinBtnMouse.containsMouse ? Qt.lighter(Theme.accent, 1.15) : Theme.accent
                 Behavior on color { ColorAnimation { duration: 100 } }
 
                 CFText {
@@ -474,7 +549,7 @@ ContentPage {
                     text: I18n.tr("Joindre")
                     font.pixelSize: 13
                     font.weight: Font.DemiBold
-                    color: Theme.textPrimary
+                    color: Theme.onAccent
                 }
 
                 MouseArea {
@@ -538,7 +613,7 @@ ContentPage {
         height: 32
         radius: 6
         property bool _hov: false
-        color: _ci._hov ? "#18ffffff" : "transparent"
+        color: _ci._hov ? Theme.fillHover : "transparent"
         Behavior on color { ColorAnimation { duration: 100 } }
 
         CFText {
@@ -548,7 +623,7 @@ ContentPage {
             text: _ci.label
             font.pixelSize: 13
             font.weight: Font.Bold
-            color: _ci.destructive ? "#FF6B6B" : "#fff"
+            color: _ci.destructive ? Theme.danger : Theme.textPrimary
         }
 
         MouseArea {
@@ -588,7 +663,7 @@ ContentPage {
                 width: 170
                 radius: 10
                 color: Theme.popup("#e6202020")
-                border.color: "#20ffffff"
+                border.color: Theme.controlRim
                 border.width: 1
                 implicitHeight: _wifiCtxCol.implicitHeight + 8
                 height: implicitHeight
@@ -655,7 +730,7 @@ ContentPage {
             anchors.centerIn: parent
             radius: 14
             color: Theme.popup("#e6202020")
-            border.color: "#20ffffff"
+            border.color: Theme.controlRim
             border.width: 1
 
             MouseArea {
@@ -679,13 +754,13 @@ ContentPage {
                         Layout.preferredWidth: 28
                         Layout.preferredHeight: 28
                         radius: 14
-                        color: Theme.textPrimary
+                        color: Theme.accent
 
                         CFVI {
                             anchors.centerIn: parent
                             icon: root._signalIcon(NetworkManager.active && NetworkManager.active.ssid === NetworkManager.detailsSSID ? NetworkManager.active : null)
                             size: 16
-                            color: Theme.accent
+                            color: Theme.onAccent
                         }
                     }
 
@@ -704,7 +779,7 @@ ContentPage {
                         CFText {
                             text: NetworkManager.active && NetworkManager.active.ssid === NetworkManager.detailsSSID ? I18n.tr("Connecté") : I18n.tr("Non connecté")
                             font.pixelSize: 12
-                            color: NetworkManager.active && NetworkManager.active.ssid === NetworkManager.detailsSSID ? "#4CD964" : "#888"
+                            color: NetworkManager.active && NetworkManager.active.ssid === NetworkManager.detailsSSID ? Theme.success : Theme.textSecondary
                         }
                     }
 
@@ -712,7 +787,7 @@ ContentPage {
                         Layout.preferredWidth: 22
                         Layout.preferredHeight: 22
                         radius: 11
-                        color: _closeBtnMouse.containsMouse ? "#18ffffff" : "transparent"
+                        color: _closeBtnMouse.containsMouse ? Theme.fillHover : "transparent"
                         Behavior on color { ColorAnimation { duration: 100 } }
 
                         CFVI {
@@ -735,7 +810,7 @@ ContentPage {
                 Rectangle {
                     Layout.fillWidth: true
                     height: 1
-                    color: "#18ffffff"
+                    color: Theme.separator
                 }
 
                 CFText {
@@ -789,8 +864,8 @@ ContentPage {
                             Layout.fillWidth: true
                             Layout.preferredHeight: 24
                             radius: 6
-                            color: "#14ffffff"
-                            border.color: "#18ffffff"
+                            color: Theme.fillControl
+                            border.color: Theme.controlRim
                             border.width: 1
 
                             RowLayout {
@@ -838,8 +913,8 @@ ContentPage {
                             Layout.topMargin: 4
                             Layout.preferredHeight: 28
                             radius: 7
-                            color: _renewBtnMouse.containsMouse ? "#22ffffff" : "#18ffffff"
-                            border.color: "#14ffffff"
+                            color: _renewBtnMouse.containsMouse ? Theme.fillControlHover : Theme.fillControl
+                            border.color: Theme.controlRim
                             border.width: 1
                             Behavior on color { ColorAnimation { duration: 100 } }
 
@@ -878,7 +953,7 @@ ContentPage {
                     Layout.fillWidth: true
                     Layout.topMargin: 4
                     height: 1
-                    color: "#18ffffff"
+                    color: Theme.separator
                 }
 
                 RowLayout {
@@ -890,7 +965,7 @@ ContentPage {
                         Layout.preferredHeight: 28
                         radius: 7
                         color: _forgetBtnMouse.containsMouse ? "#14FF6B6B" : "transparent"
-                        border.color: "#20ffffff"
+                        border.color: Theme.controlRim
                         border.width: 1
                         Behavior on color { ColorAnimation { duration: 100 } }
 
@@ -899,7 +974,7 @@ ContentPage {
                             anchors.centerIn: parent
                             text: I18n.tr("Oublier ce réseau…")
                             font.pixelSize: 12
-                            color: "#FF6B6B"
+                            color: Theme.danger
                         }
 
                         MouseArea {
@@ -920,8 +995,8 @@ ContentPage {
                         Layout.preferredWidth: 70
                         Layout.preferredHeight: 28
                         radius: 7
-                        color: _cancelBtnMouse.containsMouse ? "#22ffffff" : "#18ffffff"
-                        border.color: "#14ffffff"
+                        color: _cancelBtnMouse.containsMouse ? Theme.fillControlHover : Theme.fillControl
+                        border.color: Theme.controlRim
                         border.width: 1
                         Behavior on color { ColorAnimation { duration: 100 } }
 
@@ -952,7 +1027,7 @@ ContentPage {
                             anchors.centerIn: parent
                             text: I18n.tr("OK")
                             font.pixelSize: 12
-                            color: Theme.textPrimary
+                            color: Theme.onAccent
                         }
 
                         MouseArea {
@@ -993,7 +1068,7 @@ ContentPage {
                 anchors.centerIn: parent
                 radius: 14
                 color: Theme.popup("#e6202020")
-                border.color: "#20ffffff"
+                border.color: Theme.controlRim
                 border.width: 1
 
                 MouseArea {
@@ -1047,13 +1122,13 @@ ContentPage {
                             color: Theme.textPrimary
                             font.pixelSize: 13
                             renderType: Text.NativeRendering
-                            selectionColor: "#50ffffff"
-                            selectedTextColor: "#ffffff"
-                            placeholderTextColor: "#60ffffff"
+                            selectionColor: Theme.accent
+                            selectedTextColor: Theme.onAccent
+                            placeholderTextColor: Theme.textTertiary
                             background: Rectangle {
                                 radius: 8
-                                color: Qt.rgba(1, 1, 1, 0.12)
-                                border.color: root._manualError ? Qt.rgba(1, 0.42, 0.42, 0.5) : Qt.rgba(1, 1, 1, 0.18)
+                                color: Theme.fillControl
+                                border.color: root._manualError ? Theme.danger : Theme.controlRim
                                 border.width: 1
                             }
                         }
@@ -1061,7 +1136,7 @@ ContentPage {
                         CFText {
                             text: I18n.tr("Un nom de réseau est requis")
                             font.pixelSize: 11
-                            color: "#FF6B6B"
+                            color: Theme.danger
                             visible: root._manualError
                         }
                     }
@@ -1094,13 +1169,13 @@ ContentPage {
                             color: Theme.textPrimary
                             font.pixelSize: 13
                             renderType: Text.NativeRendering
-                            selectionColor: "#50ffffff"
-                            selectedTextColor: "#ffffff"
-                            placeholderTextColor: "#60ffffff"
+                            selectionColor: Theme.accent
+                            selectedTextColor: Theme.onAccent
+                            placeholderTextColor: Theme.textTertiary
                             background: Rectangle {
                                 radius: 8
-                                color: Qt.rgba(1, 1, 1, 0.12)
-                                border.color: Qt.rgba(1, 1, 1, 0.18)
+                                color: Theme.fillControl
+                                border.color: Theme.controlRim
                                 border.width: 1
                             }
                             Keys.onReturnPressed: root.submitManualJoin()
@@ -1118,8 +1193,8 @@ ContentPage {
                             Layout.preferredWidth: 70
                             Layout.preferredHeight: 28
                             radius: 7
-                            color: _manualCancelMouse.containsMouse ? "#22ffffff" : "#18ffffff"
-                            border.color: "#14ffffff"
+                            color: _manualCancelMouse.containsMouse ? Theme.fillControlHover : Theme.fillControl
+                            border.color: Theme.controlRim
                             border.width: 1
                             Behavior on color { ColorAnimation { duration: 100 } }
 
@@ -1150,7 +1225,7 @@ ContentPage {
                                 anchors.centerIn: parent
                                 text: I18n.tr("Joindre")
                                 font.pixelSize: 12
-                                color: Theme.textPrimary
+                                color: Theme.onAccent
                             }
 
                             MouseArea {

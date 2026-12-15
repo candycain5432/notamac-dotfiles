@@ -17,6 +17,9 @@
         "glassDarkenStrength": 0.5,
         "glassDarkenThreshold": 0.7,
         "glassElements": {
+            "ai": {
+                "surfaceAlpha": 0.8
+            },
             "cc": {
                 "surfaceAlpha": 0.8
             },
@@ -192,7 +195,8 @@
         "showControlCenter": true,
         "showMediaPlayer": true,
         "showNotificationPreviews": true,
-        "showNotifications": false
+        "showNotifications": false,
+        "videoWallpaper": true
     },
     "menuBar": {
         "autoHide": false
@@ -301,6 +305,7 @@
         "path": "/home/william/Pictures/wallpapers/pretty_girl.jpg",
         "pathDark": "",
         "pathLight": "",
-        "videoPath": "/home/william/Pictures/wallpapers/stormlight-over-fields.3840x2160.mp4"
+        "videoPath": "/home/william/Pictures/wallpapers/stormlight-over-fields.3840x2160.mp4",
+        "videoPauseOnBattery": true
     }
 }

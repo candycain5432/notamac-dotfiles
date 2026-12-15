@@ -769,7 +769,7 @@ Scope {
                 source: "../../../../components/VideoWallpaper.qml"
                 onLoaded: {
                     item.source = Qt.binding(function() { return ShellConfig.options.wallpaper.videoPath })
-                    item.paused = Qt.binding(function() { return GameMode.enabled || GlassWallpaper.lockShown })
+                    item.paused = Qt.binding(function() { return GameMode.enabled || GlassWallpaper.lockShown || GlassWallpaper.videoBatteryPaused })
                 }
             }
 

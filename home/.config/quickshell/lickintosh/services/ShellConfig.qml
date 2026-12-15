@@ -172,6 +172,8 @@ Singleton {
             property JsonObject wallpaper: JsonObject {
                 property string path: ""
                 property string videoPath: ""
+                // On battery the desktop video holds its frame and the lock screen shows a still.
+                property bool videoPauseOnBattery: true
                 property string pathDark: ""
                 property string pathLight: ""
 

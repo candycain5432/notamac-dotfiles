@@ -8,6 +8,8 @@ ColumnLayout {
     id: root
 
     property string title: ""
+    // Gap between the rows inside the card; 0 for lists with their own separators.
+    property alias contentSpacing: _inner.spacing
     default property alias content: _inner.data
 
     Layout.fillWidth: true

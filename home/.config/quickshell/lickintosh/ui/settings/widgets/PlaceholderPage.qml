@@ -26,7 +26,7 @@ Item {
             text: root.pageTitle
             font.pixelSize: 16
             font.weight: Font.Bold
-            color: "#fff"
+            color: Theme.textPrimary
         }
 
         CFText {

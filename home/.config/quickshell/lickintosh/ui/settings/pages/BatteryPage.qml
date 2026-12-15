@@ -109,8 +109,8 @@ ContentPage {
                 Layout.minimumWidth: 110
                 Layout.preferredHeight: 28
                 radius: 7
-                color: "#18ffffff"
-                border.color: "#14ffffff"
+                color: Theme.fillControl
+                border.color: Theme.controlRim
                 border.width: 1
                 clip: true
 
@@ -159,7 +159,7 @@ ContentPage {
                     width: parent.width
                     height: 30
                     radius: 6
-                    color: _ruleMouse.containsMouse ? "#14ffffff" : "transparent"
+                    color: _ruleMouse.containsMouse ? Theme.fillHover : "transparent"
 
                     CFText {
                         anchors.left: parent.left
@@ -227,8 +227,8 @@ ContentPage {
                     Layout.fillWidth: true
                     Layout.preferredHeight: 30
                     radius: 8
-                    color: active ? "#3478f6" : (_tabMouse.containsMouse ? "#14ffffff" : "transparent")
-                    border.color: active ? "transparent" : "#14ffffff"
+                    color: active ? Theme.accent : (_tabMouse.containsMouse ? Theme.fillHover : "transparent")
+                    border.color: active ? "transparent" : Theme.controlRim
                     border.width: active ? 0 : 1
 
                     CFText {
@@ -236,7 +236,7 @@ ContentPage {
                         text: _tabButton.modelData.label
                         font.pixelSize: 12
                         font.weight: _tabButton.active ? Font.DemiBold : Font.Normal
-                        color: Theme.textPrimary
+                        color: _tabButton.active ? Theme.onAccent : Theme.textPrimary
                     }
 
                     MouseArea {

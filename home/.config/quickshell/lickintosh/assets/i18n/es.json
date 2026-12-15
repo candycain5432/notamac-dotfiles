@@ -1229,5 +1229,20 @@
  "Fond seulement : le texte reste net. Les fenêtres déjà ouvertes changent quand vous rouvrez l'app.": "Solo el fondo: el texto sigue nítido. Las ventanas ya abiertas cambian al volver a abrir la app.",
  "Espaces de travail": "Espacios de trabajo",
  "Lire le fond d'écran vidéo": "Reproducir fondo de pantalla de vídeo",
- "Si le fond du bureau est une vidéo, l'écran de verrouillage la lit aussi. Désactivé : une image fixe de la vidéo. Sans effet si une image est choisie pour l'écran de verrouillage.": "Si el fondo del escritorio es un vídeo, la pantalla de bloqueo también lo reproduce. Desactivado: una imagen fija del vídeo. No tiene efecto si se elige una imagen para la pantalla de bloqueo."
+ "Si le fond du bureau est une vidéo, l'écran de verrouillage la lit aussi. Désactivé : une image fixe de la vidéo. Sans effet si une image est choisie pour l'écran de verrouillage.": "Si el fondo del escritorio es un vídeo, la pantalla de bloqueo también lo reproduce. Desactivado: una imagen fija del vídeo. No tiene efecto si se elige una imagen para la pantalla de bloqueo.",
+ "Claude Code (abonnement Claude)": "Claude Code (suscripción de Claude)",
+ "Utilise le compte avec lequel Claude Code est connecté (ton abonnement Claude) : pas de clé API. Si ça ne répond pas, lance `claude` dans un terminal et connecte-toi avec /login.": "Usa la cuenta con la que Claude Code ha iniciado sesión (tu suscripción de Claude): no hace falta clave API. Si no responde, ejecuta `claude` en una terminal e inicia sesión con /login.",
+ "Modèles : sonnet, opus, haiku ou fable. Il cherche sur le web tout seul quand il en a besoin. Les commandes et les fichiers passent par les actions du panneau, que tu confirmes une par une.": "Modelos: sonnet, opus, haiku o fable. Busca en la web por su cuenta cuando lo necesita. Los comandos y archivos pasan por las acciones del panel, que confirmas una a una.",
+ "commande `claude` introuvable — installe Claude Code, puis lance `claude` une fois pour te connecter": "comando `claude` no encontrado — instala Claude Code y ejecuta `claude` una vez para iniciar sesión",
+ "arrêt inattendu (code %1)": "se detuvo inesperadamente (código %1)",
+ "Recherche sur le web…": "Buscando en la web…",
+ "Mettre en pause sur batterie": "Pausar con batería",
+ "Sur batterie, la vidéo s'arrête sur l'image en cours pour économiser l'énergie, et reprend une fois l'ordinateur branché. L'écran de verrouillage affiche alors une image fixe.": "Con batería, el vídeo se detiene en el fotograma actual para ahorrar energía y se reanuda al conectar el cargador. La pantalla de bloqueo muestra entonces una imagen fija.",
+ "Redémarrer le Wi-Fi": "Reiniciar el Wi-Fi",
+ "Redémarrage du Wi-Fi…": "Reiniciando el Wi-Fi…",
+ "Impossible de redémarrer le Wi-Fi": "No se pudo reiniciar el Wi-Fi",
+ "Aucun réseau trouvé": "No se encontraron redes",
+ "Redémarrage…": "Reiniciando…",
+ "Si le Wi-Fi ne trouve plus aucun réseau, cela relance la puce Wi-Fi. La connexion est coupée quelques secondes.": "Si el Wi-Fi deja de encontrar redes, esto reinicia el chip Wi-Fi. La conexión se corta unos segundos.",
+ "Recherche de réseaux…": "Buscando redes…"
 }

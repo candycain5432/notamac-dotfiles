@@ -22,22 +22,70 @@ Scope {
     property bool opened: false
     signal closing()
 
+    // Qt never wraps the lines of a fenced (```) code block, so a long command ran out
+    // of its bubble. Indented code blocks do wrap: show fenced blocks as those. Only
+    // the display changes; the message keeps its fences, which the actions are read from.
+    function wrappableMarkdown(md) {
+        if (md.indexOf("```") === -1 && md.indexOf("~~~") === -1) return md
+        var lines = md.split("\n")
+        var out = []
+        var fence = ""
+        for (var i = 0; i < lines.length; i++) {
+            var m = /^ {0,3}(`{3,}|~{3,})/.exec(lines[i])
+            if (fence === "") {
+                if (!m) { out.push(lines[i]); continue }
+                fence = m[1]
+                // An indented block right after a paragraph line would join the paragraph.
+                if (out.length > 0 && out[out.length - 1].trim() !== "") out.push("")
+            } else if (m && lines[i].trim() === m[1] && m[1].charAt(0) === fence.charAt(0) && m[1].length >= fence.length) {
+                fence = ""
+                out.push("")
+            } else {
+                out.push("    " + lines[i])
+            }
+        }
+        return out.join("\n")
+    }
+
     property var    sessionMessages: []
     property var    sessionModel:    []
     property string currentChatId:   ""
+
+    // Claude Code provider: each chat is a Claude Code session that every request
+    // resumes. ccSyncedCount is how many of sessionMessages that session already holds.
+    property string ccSessionId:   ""
+    property int    ccSyncedCount: 0
+    function resetClaudeCodeSession() { root.ccSessionId = ""; root.ccSyncedCount = 0 }
+
+    // Runs claude from a folder of its own, so the panel's chats stay out of
+    // `claude --resume` in your other folders. Arguments follow as "$@".
+    readonly property string ccLauncher: 'd="${XDG_STATE_HOME:-$HOME/.local/state}/lickintosh/ai-claude-code"; '
+        + 'mkdir -p "$d" && cd "$d" || exit 1; export PATH="$HOME/.local/bin:$HOME/.claude/local:$PATH"; '
+        + 'command -v claude >/dev/null 2>&1 || exit 127; exec claude "$@"'
 
     property string sysDistro:   "NixOS"
     property string sysDe:       "Hyprland"
     property string sysDatetime: ""
     property string sysWindow:   ""
 
+    // Read again each time the panel opens: they used to be read once, when the shell
+    // started, so "today" could be days old (and web searches go by it).
+    onOpenedChanged: {
+        if (root.opened) {
+            dateProc.running = true
+            windowProc.running = true
+        }
+    }
+
     Process {
+        id: dateProc
         command: ["sh", "-c", "date '+%A %d %B %Y, %H:%M'"]
         running: true
         stdout: StdioCollector { onStreamFinished: root.sysDatetime = text.trim() }
     }
 
     Process {
+        id: windowProc
         command: ["sh", "-c", "hyprctl activewindow -j 2>/dev/null | grep -o '\"class\":\"[^\"]*\"' | cut -d'\"' -f4 || echo ''"]
         running: true
         stdout: StdioCollector { onStreamFinished: root.sysWindow = text.trim() }
@@ -68,6 +116,9 @@ Scope {
             access += "- Certaines commandes destructrices (formatage disque, suppression système, etc.) sont bloquées automatiquement côté client, inutile de t'en soucier.\n"
             access += "- Ne combine jamais 'write' et 'edit' sur le même fichier dans une seule réponse.\n"
             access += "- N'écris jamais la commande, le chemin de fichier ou son contenu en clair dans ta phrase d'introduction juste avant le bloc — le bloc lui-même suffit, il s'affiche déjà à l'utilisateur. Une phrase courte annonçant l'action (ex: \"Je crée le fichier :\") suffit, sans répéter les détails techniques qui suivent.\n"
+        }
+        if (AiConfig.provider === "claude-code") {
+            access += "- Tu peux aussi chercher sur le web avec ton outil WebSearch : utilise-le directement pour tout ce qui est récent ou que tu ne sais pas (météo, actualités, résultats, prix, horaires…), plutôt qu'un bloc run avec curl. Garde la liste des sources courte (1 ou 2 liens).\n"
         }
         var customSection = AiConfig.systemPrompt.trim().length > 0
             ? "\n\n## Instructions personnalisées\n" + AiConfig.systemPrompt.trim()
@@ -100,9 +151,11 @@ Scope {
                 exclusiveZone: -1
 
                 property bool loading:      false
+                property string loadingLabel: ""   // shown next to the loading dots, e.g. while searching the web
                 property int    streamingIndex: -1
                 property bool   streamAborted: false
                 property var    activeXhr: null
+                property var    activeCc: null
                 property string streamBuffer:   ""
 
                 readonly property var pendingItem:    tools.current
@@ -161,6 +214,7 @@ Scope {
 
                 function dispatchCall(msgs) {
                     var p = AiConfig.provider
+                    if (p === "claude-code") { callClaudeCode(msgs, false); return }
                     if (p === "ollama") { callOllama(msgs); return }
                     if (p === "anthropic") { callAnthropic(msgs); return }
                     if (p === "google") { callGemini(msgs); return }
@@ -254,6 +308,7 @@ Scope {
 
                 function startStreaming() {
                     win.loading = true
+                    win.loadingLabel = ""
                     win.streamBuffer = ""
                     win.streamingIndex = -1
                     win.streamAborted = false
@@ -265,6 +320,15 @@ Scope {
                         try { win.activeXhr.abort() } catch(e) {}
                         win.activeXhr = null
                     }
+                    if (win.activeCc) {
+                        win.activeCc.lineHandler = null
+                        win.activeCc.doneHandler = null
+                        win.activeCc.running = false
+                        win.activeCc = null
+                    }
+                    // Every caller also replaces the conversation, and a cancelled request
+                    // can leave half a turn in the session: the next one starts a new session.
+                    root.resetClaudeCodeSession()
                     win.loading = false
                     win.streamBuffer = ""
                     win.streamingIndex = -1
@@ -409,9 +473,9 @@ Scope {
                                 }
 
                                 Text {
-                                    text: "…"
+                                    text: win.loadingLabel !== "" ? win.loadingLabel : "…"
                                     color: "#888"
-                                    font.pixelSize: 18
+                                    font.pixelSize: win.loadingLabel !== "" ? 13 : 18
                                     renderType: Text.NativeRendering
                                     anchors.verticalCenter: parent.verticalCenter
                                 }
@@ -465,7 +529,7 @@ Scope {
                                         rightMargin: 12
                                     }
                                     width:             maxBubbleW - 24
-                                    text:              content
+                                    text:              root.wrappableMarkdown(content)
                                     color: Theme.ink(parent, false)
                                     font.pixelSize:    13
                                     renderType:        Text.NativeRendering
@@ -1007,6 +1071,7 @@ Scope {
 
                 readonly property var cloudProviders: [
                     { id: "anthropic", name: "Anthropic", endpoint: "https://api.anthropic.com/v1/messages",            format: "anthropic" },
+                    { id: "claude-code", name: "Claude Code", endpoint: "",                                              format: "claude-code" },
                     { id: "openai",    name: "OpenAI",    endpoint: "https://api.openai.com/v1/chat/completions",       format: "openai-compat" },
                     { id: "google",    name: "Google",    endpoint: "https://generativelanguage.googleapis.com/v1beta", format: "gemini" }
                 ].concat(AiConfig.customProviders.map(function(p) {
@@ -1262,6 +1327,20 @@ Scope {
                     var pid = AiConfig.provider
                     var key = AiConfig.getKey(pid)
                     var prompt = "Résume ce message en un titre très court de 3 à 5 mots maximum, sans ponctuation finale, sans guillemets. Réponds uniquement avec le titre, rien d'autre.\n\nMessage : " + firstUserMessage.substring(0, 500)
+
+                    if (pid === "claude-code") {
+                        var title = null
+                        win.spawnClaudeCode(win.ccBaseArgs.concat(win.ccNoTools, ["--no-session-persistence", "--model", "haiku",
+                                "--system-prompt", "You name chats. Reply with the title only."]), prompt,
+                            function(line) {
+                                try {
+                                    var o = JSON.parse(line)
+                                    if (o.type === "result" && !o.is_error && o.result) title = o.result.trim()
+                                } catch(e) {}
+                            },
+                            function() { callback(title) })
+                        return
+                    }
 
                     if (key === "" && pid !== "ollama") { callback(null); return }
 
@@ -1554,6 +1633,148 @@ Scope {
                             else finalizeStream()
                         })
                     }
+                }
+
+                // Claude Code provider: runs the `claude` CLI headless, so it uses the account
+                // Claude Code is logged in with (a Claude subscription) instead of an API key.
+                // Of Claude Code's own tools only WebSearch is on, allowed without asking: the
+                // panel can't show Claude Code's permission prompts, and searching changes nothing
+                // on this computer. MCP servers are off. System access goes through the panel's
+                // ```run``` / ```read``` / ```write``` / ```edit``` blocks, which you approve one by
+                // one, as with Ollama.
+                readonly property var ccBaseArgs: ["-p", "--output-format", "stream-json", "--verbose",
+                    "--strict-mcp-config", "--disable-slash-commands", "--setting-sources", ""]
+                readonly property var ccChatTools: ["--tools", "WebSearch", "--allowedTools", "WebSearch"]
+                readonly property var ccNoTools: ["--tools", ""]
+
+                // One process per request, so a cancelled request can't touch the next one.
+                property Component ccProcess: Component {
+                    Process {
+                        id: ccProc
+                        property string input: ""
+                        property var lineHandler: null
+                        property var doneHandler: null
+                        property string errText: ""
+                        stdinEnabled: true
+                        // A shell restarted from inside Claude Code inherits these, and
+                        // claude won't start nested.
+                        environment: ({ CLAUDECODE: null, CLAUDE_CODE_ENTRYPOINT: null })
+                        stdout: SplitParser {
+                            onRead: function(data) { if (ccProc.lineHandler) ccProc.lineHandler(data) }
+                        }
+                        stderr: SplitParser {
+                            onRead: function(data) { ccProc.errText += data + "\n" }
+                        }
+                        onStarted: {
+                            // The prompt goes in on stdin: a single argument is capped at 128 KiB.
+                            ccProc.write(ccProc.input)
+                            ccProc.stdinEnabled = false
+                        }
+                        onExited: function(exitCode) {
+                            var done = ccProc.doneHandler
+                            ccProc.lineHandler = null
+                            ccProc.doneHandler = null
+                            if (done) done(exitCode, ccProc.errText.trim())
+                            ccProc.destroy()
+                        }
+                    }
+                }
+
+                function spawnClaudeCode(args, input, onLine, onDone) {
+                    var proc = win.ccProcess.createObject(win, { input: input, lineHandler: onLine, doneHandler: onDone })
+                    proc.command = ["sh", "-c", root.ccLauncher, "claude"].concat(args)
+                    proc.running = true
+                    return proc
+                }
+
+                function _ccMessageText(m) {
+                    var parts = []
+                    if (typeof m.content === "string" && m.content !== "") parts.push(m.content)
+                    var i
+                    if (m.nativeToolCalls)
+                        for (i = 0; i < m.nativeToolCalls.length; i++)
+                            parts.push("(tool call " + m.nativeToolCalls[i].name + ": " + JSON.stringify(m.nativeToolCalls[i].args) + ")")
+                    if (m.nativeToolResults)
+                        for (i = 0; i < m.nativeToolResults.length; i++)
+                            parts.push("(tool result)\n" + m.nativeToolResults[i].content)
+                    if (m.nativeFunctionResponses)
+                        for (i = 0; i < m.nativeFunctionResponses.length; i++) {
+                            var fr = m.nativeFunctionResponses[i].functionResponse
+                            parts.push("(tool result)\n" + (fr && fr.response ? fr.response.result : ""))
+                        }
+                    return parts.join("\n")
+                }
+
+                // What to send: the messages the session doesn't hold yet. The trailing user
+                // messages go as they are; anything before them (a chat loaded from history,
+                // or turns another provider answered) goes along as a transcript.
+                function _ccPrompt(fresh) {
+                    var cut = fresh.length
+                    while (cut > 0 && fresh[cut - 1].role === "user" && typeof fresh[cut - 1].content === "string") cut--
+                    var tail = fresh.slice(cut).map(function(m) { return m.content }).join("\n\n")
+                    if (cut === 0) return tail
+                    var earlier = fresh.slice(0, cut).map(function(m) {
+                        var who = m.role === "assistant" ? "Assistant" : m.role === "tool" ? "Tool output" : "User"
+                        return "[" + who + "]\n" + win._ccMessageText(m)
+                    })
+                    return "Earlier in this conversation:\n<conversation>\n" + earlier.join("\n\n")
+                        + "\n</conversation>\n\nNew message:\n" + tail
+                }
+
+                function _ccErrorText(result, exitCode, errText) {
+                    if (result && result.result) return result.result
+                    if (exitCode === 127) return I18n.tr("commande `claude` introuvable — installe Claude Code, puis lance `claude` une fois pour te connecter")
+                    if (errText !== "") return errText.split("\n").slice(-3).join("\n")
+                    return root.trf("arrêt inattendu (code %1)", exitCode)
+                }
+
+                function callClaudeCode(msgs, isRetry) {
+                    var resume = root.ccSessionId !== "" && root.ccSyncedCount <= msgs.length
+                    var args = win.ccBaseArgs.concat(win.ccChatTools, ["--include-partial-messages", "--system-prompt", root.systemPrompt])
+                    if (AiConfig.cloudModel !== "") args.push("--model", AiConfig.cloudModel)
+                    if (resume) args.push("--resume", root.ccSessionId)
+                    var prompt = win._ccPrompt(resume ? msgs.slice(root.ccSyncedCount) : msgs)
+
+                    startStreaming()
+                    var run = { result: null, sawText: false }
+                    win.activeCc = win.spawnClaudeCode(args, prompt, function(line) {
+                        var o
+                        try { o = JSON.parse(line) } catch(e) { return }
+                        if (o.type === "stream_event" && o.event) {
+                            var ev = o.event
+                            if (ev.type === "content_block_start" && ev.content_block && ev.content_block.type === "tool_use" && ev.content_block.name === "WebSearch")
+                                win.loadingLabel = I18n.tr("Recherche sur le web…")
+                            else if (ev.type === "content_block_start" && ev.content_block && ev.content_block.type === "text" && win.streamBuffer !== "")
+                                appendStreamChunk("\n\n")
+                            else if (ev.type === "content_block_delta" && ev.delta && ev.delta.type === "text_delta" && ev.delta.text) {
+                                run.sawText = true
+                                win.loadingLabel = ""
+                                appendStreamChunk(ev.delta.text)
+                            }
+                        } else if (o.type === "result") {
+                            run.result = o
+                        }
+                    }, function(exitCode, errText) {
+                        win.activeCc = null
+                        var r = run.result
+                        if (r && !r.is_error) {
+                            if (!run.sawText && r.result) appendStreamChunk(r.result)
+                            root.ccSessionId = r.session_id || ""
+                            // Set before finalizeStream, which adds the reply and may start actions.
+                            root.ccSyncedCount = root.sessionMessages.length + 1
+                            finalizeStream()
+                            return
+                        }
+                        root.resetClaudeCodeSession()
+                        // The session is gone (~/.claude cleaned up?): send the whole chat to a new one.
+                        if (resume && !isRetry && /No conversation found/.test(errText)) {
+                            win.callClaudeCode(msgs, true)
+                            return
+                        }
+                        win.streamBuffer = ""
+                        win.streamingIndex = -1
+                        appendError("Claude Code : " + win._ccErrorText(r, exitCode, errText))
+                    })
                 }
 
                 GlassBackdrop { element: "ai" }

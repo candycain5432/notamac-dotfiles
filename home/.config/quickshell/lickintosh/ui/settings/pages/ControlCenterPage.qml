@@ -177,14 +177,14 @@ ContentPage {
                     height: 24
                     radius: 12
                     opacity: _widgetRow.modelData.locked ? 0.35 : 1
-                    color: _widgetRow.modelData.locked ? "#34c759" : (ShellConfig.ccWidgetVisible(_widgetRow.modelData.id) ? "#34c759" : "#40ffffff")
+                    color: _widgetRow.modelData.locked ? Theme.accent : (ShellConfig.ccWidgetVisible(_widgetRow.modelData.id) ? Theme.accent : Theme.controlTrack)
                     Behavior on color { ColorAnimation { duration: 150 } }
 
                     Rectangle {
                         width: 20
                         height: 20
                         radius: 10
-                        color: Theme.textPrimary
+                        color: "#ffffff"
                         anchors.verticalCenter: parent.verticalCenter
                         x: (_widgetRow.modelData.locked || ShellConfig.ccWidgetVisible(_widgetRow.modelData.id)) ? parent.width - width - 2 : 2
                         Behavior on x { NumberAnimation { duration: 150; easing.type: Easing.OutCubic } }

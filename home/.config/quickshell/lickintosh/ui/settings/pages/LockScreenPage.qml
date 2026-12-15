@@ -176,9 +176,9 @@ ContentPage {
                         Layout.fillWidth: true
                         Layout.preferredHeight: 52
                         radius: 10
-                        color: tile.selected ? "#30ffffff" : "#18ffffff"
+                        color: tile.selected ? Theme.fillControlHover : Theme.fillControl
                         border.width: tile.selected ? 2 : 1
-                        border.color: tile.selected ? "#3478f6" : "#18ffffff"
+                        border.color: tile.selected ? Theme.accent : Theme.controlRim
 
                         Text {
                             anchors.centerIn: parent

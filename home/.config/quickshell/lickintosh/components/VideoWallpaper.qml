@@ -11,9 +11,14 @@ Item {
     readonly property bool run: !root.paused
     readonly property bool ready: output.visible && player.position > 0
 
+    // A frame of the current source has reached the output. Until one has, pausing would leave
+    // the output empty, and the desktop black: the still image is not drawn under a video.
+    property bool hasFrame: false
+
     onRunChanged: {
         if (root.run) player.play()
-        else player.pause()
+        else if (root.hasFrame) player.pause()
+        // else it pauses itself on its first frame, below.
     }
 
     MediaPlayer {
@@ -22,9 +27,23 @@ Item {
         loops: MediaPlayer.Infinite
         videoOutput: output
         audioOutput: null
-        onSourceChanged: if (root.run && source != "") player.play()
-        onMediaStatusChanged: if (mediaStatus === MediaPlayer.LoadedMedia && root.run) player.play()
+        // Even when it starts paused (on battery, Game Mode, locked), it plays to its first frame.
+        onSourceChanged: {
+            root.hasFrame = false
+            if (source != "") player.play()
+        }
+        onMediaStatusChanged: if (mediaStatus === MediaPlayer.LoadedMedia) player.play()
         onErrorOccurred: function(error, errorString) { console.warn("[wallpaper video] " + errorString) }
+    }
+
+    // Holds the first frame when paused. Disabled once a frame is shown, so playback runs no JS per frame.
+    Connections {
+        target: output.videoSink
+        enabled: !root.hasFrame
+        function onVideoFrameChanged() {
+            root.hasFrame = true
+            if (!root.run) player.pause()
+        }
     }
 
     function grabFrame() {

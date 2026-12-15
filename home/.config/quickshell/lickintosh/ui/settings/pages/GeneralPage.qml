@@ -60,7 +60,7 @@ Item {
                     Layout.fillWidth: true
                     Layout.preferredHeight: 44
                     radius: 8
-                    color: _rowMouse.containsMouse ? "#14ffffff" : "transparent"
+                    color: _rowMouse.containsMouse ? Theme.fillHover : "transparent"
 
                     RowLayout {
                         anchors.fill: parent
@@ -117,8 +117,8 @@ Item {
                 Layout.preferredWidth: 32
                 Layout.preferredHeight: 32
                 radius: 8
-                color: _backMouse.containsMouse ? "#24ffffff" : "#18ffffff"
-                border.color: "#14ffffff"
+                color: _backMouse.containsMouse ? Theme.fillControlHover : Theme.fillControl
+                border.color: Theme.controlRim
                 border.width: 1
 
                 CFVI {
@@ -165,7 +165,7 @@ Item {
                         Layout.preferredHeight: 56
                         Layout.alignment: Qt.AlignTop
                         radius: 12
-                        color: "#18ffffff"
+                        color: Theme.fillControl
 
                         CFVI {
                             anchors.centerIn: parent
@@ -437,7 +437,7 @@ Item {
                         Layout.fillWidth: true
                         Layout.preferredHeight: 6
                         radius: 3
-                        color: "#18ffffff"
+                        color: Theme.fillControl
 
                         Rectangle {
                             height: parent.height
@@ -566,8 +566,8 @@ Item {
                         Layout.minimumWidth: 60
                         Layout.preferredHeight: 26
                         radius: 7
-                        color: _checkMouse.containsMouse ? "#24ffffff" : "#18ffffff"
-                        border.color: "#14ffffff"
+                        color: _checkMouse.containsMouse ? Theme.fillControlHover : Theme.fillControl
+                        border.color: Theme.controlRim
                         border.width: 1
                         enabled: !GeneralState.checkingUpdates
                         clip: true
@@ -609,8 +609,8 @@ Item {
                         Layout.preferredWidth: 90
                         Layout.preferredHeight: 26
                         radius: 7
-                        color: _installerMouse.containsMouse ? "#24ffffff" : "#18ffffff"
-                        border.color: "#14ffffff"
+                        color: _installerMouse.containsMouse ? Theme.fillControlHover : Theme.fillControl
+                        border.color: Theme.controlRim
                         border.width: 1
 
                         CFText {
@@ -675,7 +675,7 @@ Item {
                             Layout.fillWidth: true
                             Layout.preferredHeight: 6
                             radius: 3
-                            color: "#18ffffff"
+                            color: Theme.fillControl
 
                             Rectangle {
                                 height: parent.height

@@ -321,8 +321,8 @@ ContentPage {
                 visible: root.activeTarget !== "desktop"
                 opacity: _resetBtn.enabled ? 1 : 0.4
                 enabled: root.currentPath !== ""
-                color: _resetMouse.containsMouse ? "#22ffffff" : "#18ffffff"
-                border.color: "#14ffffff"
+                color: _resetMouse.containsMouse ? Theme.fillControlHover : Theme.fillControl
+                border.color: Theme.controlRim
                 border.width: 1
                 Behavior on color { ColorAnimation { duration: 100 } }
 
@@ -525,6 +525,13 @@ ContentPage {
             gray: true
             visible: root.videoList.length === 0
             Layout.fillWidth: true
+        }
+
+        ConfigSwitch {
+            text: I18n.tr("Mettre en pause sur batterie")
+            description: I18n.tr("Sur batterie, la vidéo s'arrête sur l'image en cours pour économiser l'énergie, et reprend une fois l'ordinateur branché. L'écran de verrouillage affiche alors une image fixe.")
+            checked: ShellConfig.options.wallpaper.videoPauseOnBattery
+            onToggled: function(v) { ShellConfig.options.wallpaper.videoPauseOnBattery = v }
         }
     }
 

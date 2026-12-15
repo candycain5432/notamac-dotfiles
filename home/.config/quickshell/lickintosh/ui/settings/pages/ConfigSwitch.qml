@@ -18,7 +18,7 @@ Item {
         anchors.fill: parent
         anchors.margins: -6
         radius: 8
-        color: _mouse.containsMouse ? "#0cffffff" : "transparent"
+        color: _mouse.containsMouse ? Theme.fillHover : "transparent"
         Behavior on color { ColorAnimation { duration: 120 } }
     }
 

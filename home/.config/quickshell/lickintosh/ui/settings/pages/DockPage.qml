@@ -143,7 +143,7 @@ ContentPage {
                     radius: 13
                     color: _swatch.modelData
                     border.width: ShellConfig.options.dockAppearance.iconTintColor === _swatch.modelData ? 3 : 1
-                    border.color: ShellConfig.options.dockAppearance.iconTintColor === _swatch.modelData ? Theme.accent : "#33ffffff"
+                    border.color: ShellConfig.options.dockAppearance.iconTintColor === _swatch.modelData ? Theme.accent : Theme.controlRim
 
                     MouseArea {
                         anchors.fill: parent

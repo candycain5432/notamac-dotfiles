@@ -240,6 +240,9 @@ Singleton {
             fillSubtle:     "#12ffffff",
             fillControl:    "#18ffffff",
             controlRim:     "#14ffffff",
+            fillControlHover: "#22ffffff",
+            success:        "#4cd964",
+            danger:         "#ff6b6b",
             controlTrack:   "#20000000",
             scrollbar:      "#50ffffff",
             shadow:         "#40000000"
@@ -262,6 +265,9 @@ Singleton {
             fillSubtle:     Qt.rgba(0, 0, 0, 0.05),
             fillControl:    Qt.rgba(0, 0, 0, 0.07),
             controlRim:     Qt.rgba(0, 0, 0, 0.098),
+            fillControlHover: Qt.rgba(0, 0, 0, 0.11),
+            success:        "#248a3d",
+            danger:         "#d70015",
             controlTrack:   Qt.rgba(0, 0, 0, 0.12),
             scrollbar:      Qt.rgba(0, 0, 0, 0.35),
             shadow:         Qt.rgba(0, 0, 0, 0.18)
@@ -284,6 +290,9 @@ Singleton {
             fillSubtle:     Qt.rgba(1, 1, 1, 0.07),
             fillControl:    Qt.rgba(1, 1, 1, 0.10),
             controlRim:     Qt.rgba(1, 1, 1, 0.098),
+            fillControlHover: Qt.rgba(1, 1, 1, 0.15),
+            success:        "#30d158",
+            danger:         "#ff6961",
             controlTrack:   Qt.rgba(1, 1, 1, 0.16),
             scrollbar:      Qt.rgba(1, 1, 1, 0.35),
             shadow:         Qt.rgba(0, 0, 0, 0.45)
@@ -309,6 +318,9 @@ Singleton {
     readonly property color fillSubtle:     root.current.fillSubtle
     readonly property color fillControl:    root.current.fillControl
     readonly property color controlRim:     root.current.controlRim
+    readonly property color fillControlHover: root.current.fillControlHover
+    readonly property color success:        root.current.success
+    readonly property color danger:         root.current.danger
     readonly property color controlTrack:   root.current.controlTrack
     readonly property color scrollbar:      root.current.scrollbar
     readonly property color shadow:         root.current.shadow

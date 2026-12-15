@@ -1,6 +1,7 @@
 pragma Singleton
 import QtQuick
 import Quickshell
+import Quickshell.Services.UPower
 import qs.services
 
 Singleton {
@@ -38,6 +39,10 @@ Singleton {
 
     // True while the session lock covers the desktop, so the desktop video can pause.
     property bool lockShown: false
+
+    // True on battery with Settings › Wallpaper › "Pause on battery" on: the desktop video holds
+    // its frame and the lock screen shows a still frame, to save power.
+    readonly property bool videoBatteryPaused: ShellConfig.options.wallpaper.videoPauseOnBattery && UPower.onBattery
 
     readonly property string basePath: ShellConfig.options.wallpaper.path
 

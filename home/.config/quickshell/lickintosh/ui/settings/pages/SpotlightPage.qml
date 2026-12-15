@@ -126,8 +126,8 @@ ContentPage {
                     Layout.preferredWidth: 60
                     Layout.preferredHeight: 30
                     radius: 7
-                    color: "#18ffffff"
-                    border.color: _aliasInput.activeFocus ? "#3478f6" : "#14ffffff"
+                    color: Theme.fillControl
+                    border.color: _aliasInput.activeFocus ? Theme.accent : Theme.controlRim
                     border.width: 1
 
                     TextInput {
@@ -173,8 +173,8 @@ ContentPage {
                 Layout.minimumWidth: 140
                 Layout.preferredHeight: 30
                 radius: 7
-                color: "#18ffffff"
-                border.color: _wallDirInput.activeFocus ? "#3478f6" : "#14ffffff"
+                color: Theme.fillControl
+                border.color: _wallDirInput.activeFocus ? Theme.accent : Theme.controlRim
                 border.width: 1
 
                 TextInput {
@@ -216,7 +216,7 @@ ContentPage {
                         width: _excludeLabel.implicitWidth + 34
                         height: 26
                         radius: 13
-                        color: "#18ffffff"
+                        color: Theme.fillControl
 
                         CFText {
                             id: _excludeLabel
@@ -264,8 +264,8 @@ ContentPage {
                     width: 30
                     height: 26
                     radius: 13
-                    color: _addExcludeMouse.containsMouse ? "#24ffffff" : "#18ffffff"
-                    border.color: "#14ffffff"
+                    color: _addExcludeMouse.containsMouse ? Theme.fillControlHover : Theme.fillControl
+                    border.color: Theme.controlRim
                     border.width: 1
                     visible: !_addExcludeField.visible
 
@@ -295,7 +295,7 @@ ContentPage {
                     width: 120
                     height: 26
                     radius: 13
-                    color: "#18ffffff"
+                    color: Theme.fillControl
                     border.color: "#3478f6"
                     border.width: 1
 
