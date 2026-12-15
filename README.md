@@ -4,9 +4,9 @@ My Arch Linux desktop on a T2 MacBook: Hyprland with my own fork of the
 [lickintosh](https://github.com/kelian-4/lickintosh) shell (a macOS Tahoe-style
 desktop built with [Quickshell](https://quickshell.org)), plus zsh, kitty and Neovim.
 
-<!-- Screenshot: put one at assets/screenshot.png and uncomment the line below.
-![My desktop](assets/screenshot.png)
--->
+![The desktop: video wallpaper with the dashboard widgets](assets/screenshot.jpg)
+
+![Spotlight, the dock, then btop, fastfetch and Neovim tiling over the video wallpaper](assets/demo.gif)
 
 ## What's in here
 
