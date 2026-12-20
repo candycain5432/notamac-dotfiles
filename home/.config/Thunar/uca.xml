@@ -77,7 +77,7 @@
 	<name>Red</name>
 	<submenu>Folder Color</submenu>
 	<unique-id>lickintosh-folder-color-red</unique-id>
-	<command>/home/william/.local/bin/folder-color red %F</command>
+	<command>@HOME@/.local/bin/folder-color red %F</command>
 	<description>Colour the selected folders red</description>
 	<range></range>
 	<patterns>*</patterns>
@@ -88,7 +88,7 @@
 	<name>Orange</name>
 	<submenu>Folder Color</submenu>
 	<unique-id>lickintosh-folder-color-orange</unique-id>
-	<command>/home/william/.local/bin/folder-color orange %F</command>
+	<command>@HOME@/.local/bin/folder-color orange %F</command>
 	<description>Colour the selected folders orange</description>
 	<range></range>
 	<patterns>*</patterns>
@@ -99,7 +99,7 @@
 	<name>Yellow</name>
 	<submenu>Folder Color</submenu>
 	<unique-id>lickintosh-folder-color-yellow</unique-id>
-	<command>/home/william/.local/bin/folder-color yellow %F</command>
+	<command>@HOME@/.local/bin/folder-color yellow %F</command>
 	<description>Colour the selected folders yellow</description>
 	<range></range>
 	<patterns>*</patterns>
@@ -110,7 +110,7 @@
 	<name>Green</name>
 	<submenu>Folder Color</submenu>
 	<unique-id>lickintosh-folder-color-green</unique-id>
-	<command>/home/william/.local/bin/folder-color green %F</command>
+	<command>@HOME@/.local/bin/folder-color green %F</command>
 	<description>Colour the selected folders green</description>
 	<range></range>
 	<patterns>*</patterns>
@@ -121,7 +121,7 @@
 	<name>Blue</name>
 	<submenu>Folder Color</submenu>
 	<unique-id>lickintosh-folder-color-blue</unique-id>
-	<command>/home/william/.local/bin/folder-color blue %F</command>
+	<command>@HOME@/.local/bin/folder-color blue %F</command>
 	<description>Colour the selected folders blue</description>
 	<range></range>
 	<patterns>*</patterns>
@@ -132,7 +132,7 @@
 	<name>Purple</name>
 	<submenu>Folder Color</submenu>
 	<unique-id>lickintosh-folder-color-purple</unique-id>
-	<command>/home/william/.local/bin/folder-color purple %F</command>
+	<command>@HOME@/.local/bin/folder-color purple %F</command>
 	<description>Colour the selected folders purple</description>
 	<range></range>
 	<patterns>*</patterns>
@@ -143,7 +143,7 @@
 	<name>Pink</name>
 	<submenu>Folder Color</submenu>
 	<unique-id>lickintosh-folder-color-pink</unique-id>
-	<command>/home/william/.local/bin/folder-color pink %F</command>
+	<command>@HOME@/.local/bin/folder-color pink %F</command>
 	<description>Colour the selected folders pink</description>
 	<range></range>
 	<patterns>*</patterns>
@@ -154,7 +154,7 @@
 	<name>Grey</name>
 	<submenu>Folder Color</submenu>
 	<unique-id>lickintosh-folder-color-grey</unique-id>
-	<command>/home/william/.local/bin/folder-color grey %F</command>
+	<command>@HOME@/.local/bin/folder-color grey %F</command>
 	<description>Colour the selected folders grey</description>
 	<range></range>
 	<patterns>*</patterns>
@@ -165,7 +165,7 @@
 	<name>No Color</name>
 	<submenu>Folder Color</submenu>
 	<unique-id>lickintosh-folder-color-none</unique-id>
-	<command>/home/william/.local/bin/folder-color none %F</command>
+	<command>@HOME@/.local/bin/folder-color none %F</command>
 	<description>Remove the colour from the selected folders</description>
 	<range></range>
 	<patterns>*</patterns>

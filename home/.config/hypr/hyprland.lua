@@ -12,3 +12,6 @@ require("hyprlua/monitors")
 require("hyprlua/plugins")
 require("hyprlua/programs")
 require("hyprlua/rules")
+
+-- This machine only (not in git): see templates/hypr-local.lua in the dotfiles.
+pcall(require, "hyprlua/local")

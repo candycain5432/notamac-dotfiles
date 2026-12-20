@@ -307,10 +307,10 @@
         },
         "hourlyEnabled": false,
         "lockscreenPath": "",
-        "path": "/home/william/Pictures/wallpapers/pretty_girl.jpg",
+        "path": "@HOME@/Pictures/wallpapers/pretty_girl.jpg",
         "pathDark": "",
         "pathLight": "",
-        "videoPath": "/home/william/Pictures/wallpapers/stormlight-over-fields.3840x2160.mp4",
+        "videoPath": "@HOME@/Pictures/wallpapers/stormlight-over-fields.3840x2160.mp4",
         "videoPauseOnBattery": true
     }
 }

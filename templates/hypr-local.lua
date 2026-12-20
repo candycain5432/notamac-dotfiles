@@ -1,0 +1,7 @@
+-- This machine only: not in git (.gitignore), loaded last by hyprland.lua, so it
+-- can add to or override anything. install.sh copies this template to
+-- ~/.config/hypr/hyprlua/local.lua when that file doesn't exist yet.
+--
+-- On a HiDPI (2x) screen, for example, X11 apps need to be told to scale:
+-- hl.env("GDK_SCALE", "2")
+-- hl.env("STEAM_FORCE_DESKTOPUI_SCALING", "2")

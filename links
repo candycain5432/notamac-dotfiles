@@ -38,9 +38,12 @@
 
 # Scripts
 .local/bin/dots
+.local/bin/dots-autopull
 .local/bin/brightnessctl
 .local/bin/folder-color
 .local/bin/hyprland-autologin
 .local/bin/lickintosh-boot-lock
 .local/bin/nautilus-sidebar-patch
 .local/bin/ssh
+.local/bin/last-closed-watch
+.local/bin/reopen-last-window

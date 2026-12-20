@@ -7,7 +7,8 @@ import qs.services
 RowLayout {
     id: root
     spacing: 4
-    visible: ShellConfig.options.topbar.batteryVisible
+    // Also needs a battery: the settings are shared with a desktop PC through the dotfiles.
+    visible: ShellConfig.options.topbar.batteryVisible && UPower.displayDevice.isLaptopBattery
 
     signal toggleBattery(int xPos)
 

@@ -475,10 +475,10 @@ Singleton {
             + "for d in \"$HOME/.local/share/icons\" \"$HOME/.icons\" /usr/share/icons; do "
             + "if [ -d \"$d/$2\" ]; then setkey icon-theme \"$2\"; "
             + "for g in \"$HOME/.config/gtk-3.0/settings.ini\" \"$HOME/.config/gtk-4.0/settings.ini\"; do "
-            + "[ -f \"$g\" ] && sed -i \"s/^gtk-icon-theme-name=.*/gtk-icon-theme-name=$2/\" \"$g\"; done; "
+            + "[ -f \"$g\" ] && sed -i --follow-symlinks \"s/^gtk-icon-theme-name=.*/gtk-icon-theme-name=$2/\" \"$g\"; done; "
             + "for q in \"$HOME/.config/qt6ct/qt6ct.conf\" \"$HOME/.config/qt5ct/qt5ct.conf\"; do "
-            + "[ -f \"$q\" ] && sed -i \"s/^icon_theme=.*/icon_theme=$2/\" \"$q\"; done; "
-            + "[ -f \"$HOME/.config/kdeglobals\" ] && sed -i \"/^\\[Icons\\]/,/^\\[/ s/^Theme=.*/Theme=$2/\" \"$HOME/.config/kdeglobals\"; "
+            + "[ -f \"$q\" ] && sed -i --follow-symlinks \"s/^icon_theme=.*/icon_theme=$2/\" \"$q\"; done; "
+            + "[ -f \"$HOME/.config/kdeglobals\" ] && sed -i --follow-symlinks \"/^\\[Icons\\]/,/^\\[/ s/^Theme=.*/Theme=$2/\" \"$HOME/.config/kdeglobals\"; "
             + "break; fi; done; "
             + "[ -f \"$3/tools/lickintosh-colors\" ] && sh \"$3/tools/lickintosh-colors\" \"$4\""
         systemProc.running = false

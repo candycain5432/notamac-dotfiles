@@ -13,10 +13,10 @@ Singleton {
     }
 
     readonly property var commands: [
-        { name: "model",    args: "set <nom>",                 desc: I18n.tr("Changer de modèle") },
-        { name: "provider", args: "set <id> [key <clé>]",       desc: I18n.tr("Changer de provider, avec clé optionnelle") },
-        { name: "key",      args: "set <provider> <clé> | remove <provider>", desc: I18n.tr("Définir ou supprimer une clé API") },
-        { name: "add",      args: "<id> <endpoint> <format> <modèle>", desc: I18n.tr("Ajouter un provider personnalisé") },
+        { name: "model",    args: "set <name>",                 desc: I18n.tr("Changer de modèle") },
+        { name: "provider", args: "set <id> [key <key>]",       desc: I18n.tr("Changer de provider, avec clé optionnelle") },
+        { name: "key",      args: "set <provider> <key> | remove <provider>", desc: I18n.tr("Définir ou supprimer une clé API") },
+        { name: "add",      args: "<id> <endpoint> <format> <model>", desc: I18n.tr("Ajouter un provider personnalisé") },
         { name: "chat",     args: "list | load <id> | new | delete <id> | clear", desc: I18n.tr("Gérer les conversations sauvegardées") },
         { name: "clear",    args: "",                           desc: I18n.tr("Effacer la conversation") },
         { name: "help",     args: "",                           desc: I18n.tr("Liste des commandes") }
@@ -122,7 +122,7 @@ Singleton {
     function _suggestModel(rest, typing) {
         if (rest.length === 0) {
             return root._filterList(["set"], typing, function(v) {
-                return { value: v, label: "set", sub: "<nom du modèle>", desc: I18n.tr("Changer de modèle"), insertSuffix: " ", freeform: false }
+                return { value: v, label: "set", sub: "<model name>", desc: I18n.tr("Changer de modèle"), insertSuffix: " ", freeform: false }
             })
         }
         if (rest[0] === "set" && rest.length === 1) {
@@ -131,7 +131,7 @@ Singleton {
                 return { value: m, label: m, sub: "", desc: m === AiConfig.cloudModel ? I18n.tr("modèle actif") : I18n.tr("connu"), insertSuffix: "", freeform: false }
             })
             if (root.allowsFreeformModel(AiConfig.provider)) {
-                known.push({ value: typing, label: typing !== "" ? typing : "<nom du modèle>", sub: "", desc: I18n.tr("autre modèle (texte libre)"), insertSuffix: "", freeform: true })
+                known.push({ value: typing, label: typing !== "" ? typing : "<model name>", sub: "", desc: I18n.tr("autre modèle (texte libre)"), insertSuffix: "", freeform: true })
             } else if (known.length === 0) {
                 known.push({ value: "", label: list.length === 0 ? I18n.tr("Aucun modèle Ollama installé") : I18n.tr("Aucune correspondance"), sub: "", desc: list.length === 0 ? I18n.tr("essaie : ollama pull <modèle>") : "", insertSuffix: "", freeform: true, nonInsertable: true })
             }
@@ -146,7 +146,7 @@ Singleton {
     function _suggestProvider(rest, typing) {
         if (rest.length === 0) {
             return root._filterList(["set"], typing, function(v) {
-                return { value: v, label: "set", sub: "<id> [key <clé>]", desc: I18n.tr("Changer de provider"), insertSuffix: " ", freeform: false }
+                return { value: v, label: "set", sub: "<id> [key <key>]", desc: I18n.tr("Changer de provider"), insertSuffix: " ", freeform: false }
             })
         }
         if (rest[0] === "set" && rest.length === 1) {
@@ -158,13 +158,13 @@ Singleton {
             var pid = rest[1].toLowerCase()
             if (root.needsKey(pid)) {
                 return root._filterList(["key"], typing, function(v) {
-                    return { value: v, label: "key", sub: "<clé>", desc: root.trf("Ajouter la clé API de %1 maintenant", pid), insertSuffix: " ", freeform: false }
+                    return { value: v, label: "key", sub: "<key>", desc: root.trf("Ajouter la clé API de %1 maintenant", pid), insertSuffix: " ", freeform: false }
                 })
             }
             return [{ value: "", label: I18n.tr("Entrée"), sub: "", desc: root.trf("valider — %1 a déjà une clé", pid), insertSuffix: "", freeform: true, submitNow: true }]
         }
         if (rest[0] === "set" && rest[2] === "key" && rest.length === 3) {
-            return [{ value: typing, label: typing !== "" ? typing : "<colle ta clé ici>", sub: "", desc: I18n.tr("puis Entrée"), insertSuffix: "", freeform: true }]
+            return [{ value: typing, label: typing !== "" ? typing : "<paste your key here>", sub: "", desc: I18n.tr("puis Entrée"), insertSuffix: "", freeform: true }]
         }
         if (rest[0] === "set" && rest[2] === "key" && rest.length === 4) {
             return [{ value: "", label: I18n.tr("Entrée"), sub: "", desc: I18n.tr("valider — provider et clé prêts"), insertSuffix: "", freeform: true, submitNow: true }]
@@ -176,7 +176,7 @@ Singleton {
         if (rest.length === 0) {
             return root._filterList(["set", "remove"], typing, function(v) {
                 return v === "set"
-                    ? { value: v, label: "set", sub: "<provider> <clé>", desc: I18n.tr("Définir une clé API"), insertSuffix: " ", freeform: false }
+                    ? { value: v, label: "set", sub: "<provider> <key>", desc: I18n.tr("Définir une clé API"), insertSuffix: " ", freeform: false }
                     : { value: v, label: "remove", sub: "<provider>", desc: I18n.tr("Supprimer une clé API"), insertSuffix: " ", freeform: false }
             })
         }
@@ -186,7 +186,7 @@ Singleton {
             })
         }
         if (rest[0] === "set" && rest.length === 2) {
-            return [{ value: typing, label: typing !== "" ? typing : "<colle ta clé ici>", sub: "", desc: I18n.tr("puis Entrée"), insertSuffix: "", freeform: true }]
+            return [{ value: typing, label: typing !== "" ? typing : "<paste your key here>", sub: "", desc: I18n.tr("puis Entrée"), insertSuffix: "", freeform: true }]
         }
         if (rest[0] === "set" && rest.length === 3) {
             return [{ value: "", label: I18n.tr("Entrée"), sub: "", desc: root.trf("valider — clé enregistrée pour %1", rest[1]), insertSuffix: "", freeform: true, submitNow: true }]
@@ -216,7 +216,7 @@ Singleton {
             })
         }
         if (rest.length === 3) {
-            return [{ value: typing, label: typing !== "" ? typing : "<nom du modèle>", sub: "", desc: I18n.tr("puis Entrée"), insertSuffix: "", freeform: true }]
+            return [{ value: typing, label: typing !== "" ? typing : "<model name>", sub: "", desc: I18n.tr("puis Entrée"), insertSuffix: "", freeform: true }]
         }
         if (rest.length === 4) {
             return [{ value: "", label: I18n.tr("Entrée"), sub: "", desc: "valider — ajoute " + rest[0], insertSuffix: "", freeform: true, submitNow: true }]

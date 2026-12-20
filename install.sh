@@ -17,7 +17,6 @@ SHELL_SRC="$DOTS/home/.config/quickshell/lickintosh"
 UPSTREAM_URL=https://github.com/kelian-4/lickintosh
 UPSTREAM_REV=ad51f1d51ddba37d635033ba93960b678dd514d4   # the commit this fork started from
 UPSTREAM_DIR="${XDG_CACHE_HOME:-$HOME/.cache}/dots/lickintosh"
-ORIGINAL_HOME=/home/william   # a few configs hold absolute paths; rewritten for other users
 
 yes=0 packages=1 lickintosh=1 autologin=0
 for a in "$@"; do
@@ -122,13 +121,38 @@ copy_wallpapers() {
     warn "No lickintosh wallpapers found to copy: Settings › Wallpaper starts empty (yours in ~/Pictures/wallpapers still show)."
 }
 
-fix_paths() {
-    [[ $HOME == "$ORIGINAL_HOME" ]] && return
+setup_home_filter() {
+    # A few configs hold paths into the home folder. git stores them with @HOME@
+    # (.gitattributes) and this filter writes this machine's home folder back on
+    # checkout, so the same repo works for every user name and home location.
+    git -C "$DOTS" config filter.home.clean  'sed -e "s#$HOME/#@HOME@/#g"'
+    git -C "$DOTS" config filter.home.smudge 'sed -e "s#@HOME@/#$HOME/#g"'
     local f
     while IFS= read -r f; do
-        sed -i "s#$ORIGINAL_HOME#$HOME#g" -- "$f"
-        ok "changed $ORIGINAL_HOME to $HOME in ${f#"$DOTS"/}"
-    done < <(grep -rlF --exclude-dir=.git -- "$ORIGINAL_HOME" "$DOTS/home" || true)
+        [[ -n $f ]] && grep -qF '@HOME@' -- "$DOTS/$f" 2>/dev/null || continue
+        rm -f -- "$DOTS/$f"
+        git -C "$DOTS" checkout -- "$f"
+        ok "wrote your home folder into $f"
+    done < <(git -C "$DOTS" ls-files | git -C "$DOTS" check-attr --stdin filter | awk -F': ' '$3 == "home" { print $1 }')
+}
+
+local_files() {
+    # Per machine, not in git (.gitignore): idle/sleep timings and Hyprland overrides
+    # for this screen. Keep the ones this machine already has, else use the templates.
+    local h="$DOTS/home/.config/hypr" live="$HOME/.config/hypr"
+    if [[ ! -e $h/hypridle.conf ]]; then
+        if [[ ! -L $live && -f $live/hypridle.conf ]]; then
+            cp -- "$live/hypridle.conf" "$h/hypridle.conf"
+            ok "kept your hypridle.conf (idle and sleep timings for this machine)"
+        else
+            cp -- "$DOTS/templates/hypridle.conf" "$h/hypridle.conf"
+            ok "created ~/.config/hypr/hypridle.conf (idle and sleep timings for this machine)"
+        fi
+    fi
+    if [[ ! -e $h/hyprlua/local.lua ]]; then
+        cp -- "$DOTS/templates/hypr-local.lua" "$h/hyprlua/local.lua"
+        ok "created ~/.config/hypr/hyprlua/local.lua (Hyprland settings for this machine only)"
+    fi
 }
 
 private_files() {
@@ -190,8 +214,9 @@ echo "Installing the dotfiles in $DOTS"
 setup_zsh
 step "Configs"
 copy_wallpapers
-fix_paths
+setup_home_filter
 private_files
+local_files
 link_configs
 user_services
 (( autologin )) && setup_autologin
@@ -199,4 +224,5 @@ user_services
 step "Done"
 echo "Log out and back in (or reboot) to start everything fresh."
 echo "From now on, edit configs where they are and run 'dots save' to commit and push."
-echo "'dots help' lists the other commands."
+echo "At each login the dotfiles fast-forward to what your other machines pushed"
+echo "(dots-autopull). 'dots help' lists the other commands."

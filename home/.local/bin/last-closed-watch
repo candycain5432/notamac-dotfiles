@@ -1,0 +1,44 @@
+#!/usr/bin/perl
+# Remembers the command of the app whose window was closed last, so
+# reopen-last-window (SUPER+SHIFT+T) can start it again.
+# Listens on Hyprland's event socket; started from hyprlua/autostart.lua.
+use strict; use warnings; use IO::Socket::UNIX;
+$0 = 'last-closed-watch';
+
+my $rt   = $ENV{XDG_RUNTIME_DIR};
+my $out  = ($ENV{XDG_CACHE_HOME} || "$ENV{HOME}/.cache") . "/last-closed-window";
+my $sock = "$rt/hypr/$ENV{HYPRLAND_INSTANCE_SIGNATURE}/.socket2.sock";
+my $pidf = "$rt/last-closed-watch.pid";
+
+# one instance only: stop an older copy
+if (open my $fh, '<', $pidf) {
+    chomp(my $old = <$fh> // '');
+    if ($old =~ /^\d+$/ && $old != $$ && open my $c, '<', "/proc/$old/comm") {
+        kill 'TERM', $old if (<$c> // '') =~ /^last-closed/;
+    }
+}
+open my $pf, '>', $pidf or die; print $pf "$$\n"; close $pf;
+
+my %cmds;   # window address (no 0x) -> shell-quoted command line
+sub shq { my $s = shift; $s =~ /^[\w.\/=:,+@%-]+$/ ? $s : do { $s =~ s/'/'\\''/g; "'$s'" } }
+sub remember {
+    my ($addr, $pid) = @_;
+    open my $fh, '<', "/proc/$pid/cmdline" or return;
+    local $/; my @a = split /\0/, (<$fh> // ''); @a or return;
+    $cmds{$addr} = join ' ', map { shq($_) } @a;
+}
+sub clients { map { /^0x(\w+)\t(\d+)$/ ? [$1, $2] : () }
+              `hyprctl clients -j | jq -r '.[] | "\\(.address)\\t\\(.pid)"'` }
+
+remember(@$_) for clients();   # windows already open
+
+my $s = IO::Socket::UNIX->new(Peer => $sock) or die "no socket: $!";
+while (my $line = <$s>) {
+    if ($line =~ /^openwindow>>(\w+),/) {
+        my $a = $1;
+        remember(@$_) for grep { $_->[0] eq $a } clients();
+    } elsif ($line =~ /^closewindow>>(\w+)$/ and exists $cmds{$1}) {
+        my $cmd = delete $cmds{$1};
+        if (open my $fh, ">", $out) { print $fh "$cmd\n" }
+    }
+}

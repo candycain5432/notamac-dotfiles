@@ -1,0 +1,5 @@
+#!/usr/bin/env bash
+# Starts the app of the last closed window again (fresh window, not its old contents).
+f="${XDG_CACHE_HOME:-$HOME/.cache}/last-closed-window"
+[[ -s $f ]] || { notify-send "Reopen window" "No closed window remembered yet" 2>/dev/null; exit 0; }
+cd "$HOME" && setsid -f bash -c "exec $(<"$f")" >/dev/null 2>&1

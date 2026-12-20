@@ -1558,7 +1558,7 @@ Scope {
                 function callOpenAICompat(msgs) {
                     var p = AiConfig.provider
                     var key = AiConfig.getKey(p)
-                    if (key === "") { appendError("Clé API " + p + " manquante — /key set " + p + " <ta clé>"); return }
+                    if (key === "") { appendError(root.trf("Clé API %1 manquante — /key set %1 <ta clé>", p)); return }
                     var endpoint = ""
                     for (var i = 0; i < win.cloudProviders.length; i++) {
                         if (win.cloudProviders[i].id === p) { endpoint = win.cloudProviders[i].endpoint; break }

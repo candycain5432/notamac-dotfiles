@@ -33,6 +33,8 @@ Singleton {
             root.degraded = bad
             if (bad) {
                 console.warn("verre : scène du compositeur indisponible (" + root.lastReason + "), capture classique utilisée")
+                // gpu_error = this GPU/driver (NVIDIA here) can't import the plugin's buffers; permanent, and the fallback works, so don't notify
+                if (root.lastReason.indexOf("gpu_error") !== -1) return
                 Quickshell.execDetached(["notify-send", "-a", "Lickintosh", "-u", "normal",
                     "Glass: Hyprland plugin unavailable",
                     "Using classic capture (" + root.lastReason + "). Glass switches back to the plugin once it loads."])

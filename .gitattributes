@@ -1,0 +1,9 @@
+# These configs hold absolute paths into the home folder, which isn't the same on
+# every machine (the user name or the folder can differ). The "home"
+# filter stores them in git with @HOME@ and writes this machine's home folder back
+# on checkout. install.sh sets the filter up; by hand:
+#   git config filter.home.clean  'sed -e "s#$HOME/#@HOME@/#g"'
+#   git config filter.home.smudge 'sed -e "s#@HOME@/#$HOME/#g"'
+home/.config/lickintosh/shell-config.json filter=home
+home/.config/qt6ct/qt6ct.conf filter=home
+home/.config/Thunar/uca.xml filter=home

@@ -126,7 +126,8 @@ Scope {
             if (!t) return
             if (t.addr !== "") {
                 Hyprland.dispatch('hl.dsp.focus({ window = "address:' + t.addr + '" })')
-                if (t.ws > 0) Hyprland.dispatch('hl.dsp.focus({ workspace = "' + t.ws + '" })')
+                // Focusing the window already switches to its workspace; focusing the
+                // workspace again would bounce back (binds.workspace_back_and_forth).
                 Hyprland.dispatch('hl.dsp.window.bring_to_top()')
             } else if (t.handle) {
                 t.handle.activate()

@@ -82,7 +82,8 @@ RowLayout {
         Bluetooth {
             id: btIcon
             Layout.alignment: Qt.AlignVCenter
-            visible: ShellConfig.options.topbar.showBluetooth
+            // Also needs an adapter (the desktop PC sharing these settings has none).
+            visible: ShellConfig.options.topbar.showBluetooth && BluetoothState.adapter !== null
             MouseArea {
                 anchors.fill: parent
                 cursorShape: Qt.PointingHandCursor

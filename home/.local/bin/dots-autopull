@@ -1,0 +1,48 @@
+#!/usr/bin/env bash
+# dots-autopull: at login, before the shell starts (hyprlua/autostart.lua), bring
+# the dotfiles up to date with what another machine pushed.
+#
+# Fast-forward only, never a merge or a stash, so it can't leave conflict marks in
+# a config: if this machine has unsaved edits or commits in the way, it changes
+# nothing and says so (then run `dots save` and/or `dots pull` yourself). Offline
+# is normal at login and stays quiet. Log: ~/.local/state/dots/autopull.log
+set -u
+
+self=$(readlink -f -- "${BASH_SOURCE[0]}")
+DOTS=${DOTS_DIR:-$(cd -- "$(dirname -- "$self")/../../.." && pwd)}
+state="${XDG_STATE_HOME:-$HOME/.local/state}/dots"
+log="$state/autopull.log"
+mkdir -p -- "$state"
+stamp() { date '+%F %T'; }
+
+# Shown once the shell (the notification server) is up; this script runs before it.
+notify_later() {
+    setsid -f sh -c 'sleep 25; notify-send -a Dotfiles "$1" "$2"' sh "$1" "$2" >/dev/null 2>&1
+}
+
+[[ -d $DOTS/.git ]] || exit 0
+before=$(git -C "$DOTS" rev-parse HEAD 2>/dev/null) || exit 0
+
+if ! out=$(GIT_TERMINAL_PROMPT=0 timeout 8 git -C "$DOTS" pull --ff-only --quiet 2>&1); then
+    printf '%s pull failed: %s\n' "$(stamp)" "${out//$'\n'/ }" >> "$log"
+    case $out in
+        *"would be overwritten"*|*"fast-forward"*|*"diverge"*|*"not possible"*|*"Not possible"*)
+            notify_later "Dotfiles not updated" \
+                "This machine has unsaved changes or commits in the way. Run dots save, then dots pull." ;;
+    esac
+    exit 0
+fi
+
+after=$(git -C "$DOTS" rev-parse HEAD)
+[[ $before == "$after" ]] && exit 0
+
+count=$(git -C "$DOTS" rev-list --count "$before..$after")
+printf '%s updated %s..%s (%s commits)\n' "$(stamp)" "${before:0:7}" "${after:0:7}" "$count" >> "$log"
+# New entries in the links file get their links.
+"$DOTS/home/.local/bin/dots" link >> "$log" 2>&1
+# Hyprland read its config before this ran.
+if ! git -C "$DOTS" diff --quiet "$before" "$after" -- home/.config/hypr; then
+    hyprctl reload >/dev/null 2>&1
+fi
+notify_later "Dotfiles updated" "Got $count change(s) from your other machine."
+exit 0

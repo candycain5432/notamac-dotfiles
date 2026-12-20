@@ -130,6 +130,32 @@ looks like an API key, a token, a private key or a private calendar link. Use
 `--force` if it's a false alarm. They also refuse files over GitHub's 100 MB
 limit.
 
+### On more than one machine
+
+The same repo runs on my MacBook and on a desktop PC. Save on one with
+`dots save`; the other fast-forwards to it at its next login
+(`~/.local/bin/dots-autopull`, started from `hyprlua/autostart.lua` before the
+shell). It never merges: if the machine has unsaved changes or commits in the
+way, it leaves everything as it is and shows a notification. Then run
+`dots save` and `dots pull` there. Log: `~/.local/state/dots/autopull.log`.
+
+What stays per machine:
+
+- `~/.config/hypr/hypridle.conf`: idle, screen-off and sleep timings (a desktop
+  shouldn't suspend like a laptop). Not in git; `install.sh` starts it from
+  `templates/hypridle.conf`.
+- `~/.config/hypr/hyprlua/local.lua`: Hyprland settings for this machine's
+  screen, loaded last (the MacBook sets `GDK_SCALE=2` there). Not in git.
+- `~/.zshrc.local`: shell functions and aliases for this machine only.
+- `~/.config/lickintosh/dashboard.json` (private) and `~/.config/lickintosh/env`.
+
+Paths into the home folder in `shell-config.json`, `qt6ct.conf` and Thunar's
+`uca.xml` are stored as `@HOME@` and filled in on checkout by a git filter
+(`.gitattributes`), since the home folder differs between the machines.
+The battery and Bluetooth icons hide themselves on a machine without them.
+Wallpaper files aren't in the repo: one set on one machine needs the same file
+in `~/Pictures/wallpapers` on the other.
+
 > **Don't use lickintosh's built-in updater or re-run its `setup.fish`.** They
 > copy upstream's shell over the shell folder, which is now this repo. If it
 > happens, `cd ~/.dotfiles && git status` shows what changed, and

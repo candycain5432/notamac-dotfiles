@@ -22,7 +22,7 @@ hl.config({
     -- X11 apps (Steam, games, Audacity, KiCad...) draw at the screen's full
     -- resolution instead of being drawn small and enlarged 2x, which looked
     -- pixelated. They scale themselves instead: see GDK_SCALE and
-    -- STEAM_FORCE_DESKTOPUI_SCALING in env.lua.
+    -- STEAM_FORCE_DESKTOPUI_SCALING in hyprlua/local.lua (per machine).
     xwayland = {
         force_zero_scaling = true,
     },

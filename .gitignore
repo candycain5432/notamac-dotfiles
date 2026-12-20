@@ -17,3 +17,9 @@ home/.config/quickshell/lickintosh/assets/readme/
 
 # Private: holds the secret Google Calendar link (see templates/dashboard.json)
 home/.config/lickintosh/dashboard.json
+
+# Per machine, not shared: idle/sleep timings (a desktop shouldn't suspend like a
+# laptop) and Hyprland overrides for this machine's screen. install.sh starts them
+# from templates/.
+home/.config/hypr/hypridle.conf
+home/.config/hypr/hyprlua/local.lua
