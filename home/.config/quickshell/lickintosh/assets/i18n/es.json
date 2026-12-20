@@ -1244,5 +1244,12 @@
  "Aucun réseau trouvé": "No se encontraron redes",
  "Redémarrage…": "Reiniciando…",
  "Si le Wi-Fi ne trouve plus aucun réseau, cela relance la puce Wi-Fi. La connexion est coupée quelques secondes.": "Si el Wi-Fi deja de encontrar redes, esto reinicia el chip Wi-Fi. La conexión se corta unos segundos.",
- "Recherche de réseaux…": "Buscando redes…"
+ "Recherche de réseaux…": "Buscando redes…",
+ "Rejeter": "Rechazar",
+ "Cette commande utilise sudo. Ton mot de passe :": "Este comando usa sudo. Tu contraseña:",
+ "Mot de passe incorrect, réessaie :": "Contraseña incorrecta, inténtalo de nuevo:",
+ "Trackpad": "Trackpad",
+ "Saisie": "Escritura",
+ "Utiliser le trackpad pendant la saisie": "Usar el trackpad mientras escribes",
+ "Le pointeur bouge et clique pendant que tu tapes. Désactivé, le trackpad se met en pause un instant quand tu tapes, pour que ta paume ne clique pas par accident.": "El puntero se mueve y hace clic mientras escribes. Si está desactivado, el trackpad se pausa un momento al escribir, para que la palma no haga clic por accidente."
 }

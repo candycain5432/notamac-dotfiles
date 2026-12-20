@@ -9,6 +9,7 @@ import qs.ui.topbar.statusarea
 import qs.ui.topbar.statusarea.ai
 import qs.ui.topbar.statusarea.battery
 import qs.ui.topbar.statusarea.volume
+import qs.ui.topbar.statusarea.memory
 import qs.ui.topbar.statusarea.controlcenter.panels
 import qs.ui.topbar.statusarea.notifcenter
 import qs.ui.topbar
@@ -38,6 +39,8 @@ ShellRoot {
     property int  batteryX:          0
     property bool volumeOpened:      false
     property int  volumeX:           0
+    property bool memoryOpened:      false
+    property int  memoryX:           0
     property bool interfaceShown:    false
     property bool startupDecided:    false
 
@@ -54,13 +57,14 @@ ShellRoot {
             appRoot.bluetoothOpened   = false
             appRoot.batteryOpened     = false
             appRoot.volumeOpened      = false
+            appRoot.memoryOpened      = false
             NotchState.close()
         }
     }
 
     readonly property bool anySubmenuOpened: ccOpened || appleMenuOpened || aboutOpened ||
         spotlightOpened || aiOpened || notifCenterOpened || wifiOpened || bluetoothOpened ||
-        batteryOpened || volumeOpened || NotchState.expanded
+        batteryOpened || volumeOpened || memoryOpened || NotchState.expanded
 
     // One focus grab shared by every top bar. Each screen's bar used to carry its
     // own grab whitelisting only its own window; Hyprland keeps a single grab, so
@@ -187,6 +191,7 @@ ShellRoot {
                 onToggleBluetooth:    (x) => { appRoot.bluetoothX = x; appRoot.bluetoothOpened = !appRoot.bluetoothOpened }
                 onToggleBattery:      (x) => { appRoot.batteryX = x; appRoot.batteryOpened = !appRoot.batteryOpened }
                 onToggleVolume:       (x) => { appRoot.volumeX = x; appRoot.volumeOpened = !appRoot.volumeOpened }
+                onToggleMemory:       (x) => { appRoot.memoryX = x; appRoot.memoryOpened = !appRoot.memoryOpened }
             }
         }
     }
@@ -347,6 +352,25 @@ ShellRoot {
         onCloseRequested: appRoot.volumeOpened = false
         contentComponent: Component {
             VolumePanel {}
+        }
+    }
+
+    // Memory indicator's dropdown (local patch). Also: qs -c lickintosh ipc call memory toggle
+    StatusSubMenuWindow {
+        opened: appRoot.memoryOpened
+        xPos: appRoot.memoryX
+        onCloseRequested: appRoot.memoryOpened = false
+        contentComponent: Component {
+            MemoryPanel {}
+        }
+    }
+
+    IpcHandler {
+        target: "memory"
+        function toggle(): void {
+            if (appRoot.memoryX === 0 && Quickshell.screens.length > 0)
+                appRoot.memoryX = Quickshell.screens[0].width - 420
+            appRoot.memoryOpened = !appRoot.memoryOpened
         }
     }
 }

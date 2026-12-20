@@ -71,6 +71,8 @@ Singleton {
                 property bool showControlCenter: true
                 property bool showAI:            true
                 property bool showSpotlight:     true
+                property bool showMemory:        true
+                property bool memoryOnlyWhenLow: false
                 property string clockFormat:  "ddd d MMM HH:mm"
                 property int    barHeight:    30
             }

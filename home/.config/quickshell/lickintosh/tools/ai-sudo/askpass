@@ -1,0 +1,13 @@
+#!/bin/sh
+# SUDO_ASKPASS for commands run by the AI panel. sudo starts this with its prompt
+# as $1 and stderr still on the panel's output pipe: a marker line there names a
+# FIFO, the panel shows a password field and writes what was typed into the FIFO.
+# An empty answer means Cancel. Gives up after 5 minutes, like sudo does.
+dir=$(mktemp -d "${XDG_RUNTIME_DIR:-/tmp}/lickintosh-askpass.XXXXXX") || exit 1
+trap 'rm -rf "$dir"' EXIT
+trap 'exit 1' HUP INT TERM
+mkfifo -m 600 "$dir/answer" || exit 1
+printf '\036lickintosh-askpass\t%s\t%s\n' "$dir/answer" "$1" >&2
+pw=$(timeout 300 cat "$dir/answer") || exit 1
+[ -n "$pw" ] || exit 1
+printf '%s\n' "$pw"

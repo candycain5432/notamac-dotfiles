@@ -25,6 +25,40 @@ Item {
     property string _editPath: ""
     property var    _editList: []
 
+    // sudo in a command asks for the password here (tools/ai-sudo): the panel shows a
+    // password field while askpassActive. Commands run detached from the shell's tty
+    // (tty1), where sudo used to wait 5 minutes for a password nobody could see.
+    readonly property string _aiSudoDir: Quickshell.shellDir + "/tools/ai-sudo"
+    property bool   askpassRetry:  false
+    property string _askpassFifo:  ""
+    readonly property bool askpassActive: _askpassFifo !== ""
+
+    function answerAskpass(password) {
+        var fifo = root._askpassFifo
+        if (fifo === "") return
+        root._askpassFifo = ""
+        pwWriter.answer = password
+        pwWriter.stdinEnabled = true
+        pwWriter.command = ["sh", "-c", 'exec cat > "$1"', "sh", fifo]
+        pwWriter.running = true
+    }
+    function cancelAskpass() { answerAskpass("") }
+
+    // Writes the password into the askpass FIFO through stdin, never as an argument.
+    Process {
+        id: pwWriter
+        property string answer: ""
+        stdinEnabled: true
+        onStarted: { pwWriter.write(pwWriter.answer); pwWriter.answer = ""; pwWriter.stdinEnabled = false }
+    }
+
+    // Closing the panel mid-prompt: an empty write ends the helper (and sudo) now
+    // instead of after its 5-minute timeout.
+    Component.onDestruction: {
+        if (root._askpassFifo !== "")
+            Quickshell.execDetached(["sh", "-c", 'exec : > "$1"', "sh", root._askpassFifo])
+    }
+
     function _notifyQueue() { if (root.queueChangedCallback) root.queueChangedCallback() }
     function _emit(text)    { if (root.resultCallback) root.resultCallback(text) }
     function _blocked(cmd, reason) { if (root.blockedCallback) root.blockedCallback(cmd, reason) }
@@ -173,6 +207,10 @@ Item {
     }
 
     function rejectCurrent() {
+        // While the command runs, Reject only answers its password prompt (as Cancel):
+        // dequeuing then would make its result land on the next item.
+        if (root.askpassActive) { root.cancelAskpass(); return }
+        if (root.busy) return
         var item = root.current
         if (!item) return
         dequeue()
@@ -190,27 +228,41 @@ Item {
     Process {
         id: proc
         command: []
-        property string pendingErr: ""
+        environment: ({
+            PATH: root._aiSudoDir + ":" + (Quickshell.env("PATH") || "/usr/local/bin:/usr/bin"),
+            SUDO_ASKPASS: root._aiSudoDir + "/askpass"
+        })
+        property string errText: ""
 
-        stdout: StdioCollector {
-            id: outCollector
-            onStreamFinished: proc._handleDone(text)
+        stdout: StdioCollector { id: outCollector }
+        // Read line by line: the askpass marker has to be seen while the command runs.
+        stderr: SplitParser {
+            onRead: function(line) {
+                if (line.indexOf("\x1elickintosh-askpass\t") === 0) {
+                    root._askpassFifo = line.split("\t")[1] || ""
+                    return
+                }
+                root.askpassRetry = /^Sorry, try again\.?$/.test(line.trim())
+                proc.errText += (proc.errText !== "" ? "\n" : "") + line
+            }
         }
-        stderr: StdioCollector {
-            id: errCollector
-            onStreamFinished: proc.pendingErr = text
-        }
+        // Not on stdout's streamFinished: the end of stderr is only read after it,
+        // so a command's errors showed up with the next command's output.
+        onExited: Qt.callLater(function() { proc._handleDone(outCollector.text) })
 
         function _handleDone(outText) {
             root.busy = false
+            root._askpassFifo = ""
+            root.askpassRetry = false
             var result = outText.trim()
-            var err = proc.pendingErr.trim()
-            proc.pendingErr = ""
+            var err = proc.errText.trim()
+            proc.errText = ""
             if (err !== "") result += (result !== "" ? "\n" : "") + "stderr: " + err
             if (result === "") result = I18n.tr("(aucune sortie)")
 
             if (root._editPath !== "") {
-                _applyEditFromRead(result)
+                // Untrimmed: trimming dropped the file's last newline on every edit.
+                _applyEditFromRead(outText !== "" ? outText : result)
                 return
             }
             dequeue()
@@ -224,7 +276,8 @@ Item {
 
     function _run(cmd) {
         root.busy = true
-        proc.command = ["sh", "-c", cmd]
+        proc.errText = ""
+        proc.command = ["setsid", "-w", "sh", "-c", cmd]
         proc.running = true
     }
 
@@ -327,9 +380,7 @@ Item {
         var msg  = root.trf("Fichier modifié : %1 (%2/%3 remplacement(s) appliqué(s))", path, applied, edits.length)
         if (failedIdx.length > 0) msg += root.trf(" — bloc(s) #%1 non trouvé(s), ignoré(s)", failedIdx.join(", #"))
 
-        root.busy = true
         var writeCmd = "printf '%s' " + _shellQuote(b64) + " | base64 -d > " + _shellQuote(path) + " && echo " + _shellQuote(msg)
-        proc.command = ["sh", "-c", writeCmd]
-        proc.running = true
+        _run(writeCmd)
     }
 }

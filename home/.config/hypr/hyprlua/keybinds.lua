@@ -60,11 +60,14 @@ end
 
 hl.bind(mainMod .. " + Q",           hl.dsp.window.close())
 hl.bind(mainMod .. " + SHIFT + Q",   hl.dsp.window.kill())
+-- reopen the app of the last closed window (watcher in autostart.lua)
+hl.bind(mainMod .. " + SHIFT + T",   hl.dsp.exec_cmd("~/.local/bin/reopen-last-window"))
 hl.bind(mainMod .. " + F",           hl.dsp.window.fullscreen({ mode = "fullscreen", action = "toggle" }))
 hl.bind(mainMod .. " + ALT + F",     hl.dsp.window.fullscreen({ mode = "maximized", action = "toggle" }))
 hl.bind(mainMod .. " + ALT + Space", float_centred)
 hl.bind(mainMod .. " + P",           hl.dsp.window.pseudo())
-hl.bind(mainMod .. " + J",           hl.dsp.layout("togglesplit"))
+-- hover-to-grow on/off (hovergrow.lua); was togglesplit, which only dwindle has
+hl.bind(mainMod .. " + J",           hl.dsp.layout("toggle"))
 
 -- · move focus
 hl.bind(mainMod .. " + left",  hl.dsp.focus({ direction = "l" }))
@@ -188,7 +191,13 @@ hl.bind("XF86AudioPrev",  hl.dsp.exec_cmd("playerctl previous"),   { locked = tr
 -- ── SESSION ─────────────────────────────────────────────────────────────────
 
 hl.bind(mainMod .. " + L",         hl.dsp.global("lickintosh:lock"))
-hl.bind(mainMod .. " + SHIFT + E", hl.dsp.exec_cmd("command -v hyprshutdown >/dev/null 2>&1 && hyprshutdown || hyprctl dispatch 'hl.dsp.exit()'"))
+-- Switch to text console 1-6 (Ctrl+Option+fn+F1..F6). The F-keys come from the
+-- Touch Bar, a separate keyboard, so the built-in Ctrl+Alt+F switch never fires.
+-- chvt needs root: /etc/sudoers.d/chvt allows it without a password.
+for n = 1, 6 do
+    hl.bind("CTRL + ALT + F" .. n, hl.dsp.exec_cmd("sudo -n /usr/bin/chvt " .. n))
+end
+hl.bind(mainMod .. " + SHIFT + E",hl.dsp.exec_cmd("command -v hyprshutdown >/dev/null 2>&1 && hyprshutdown || hyprctl dispatch 'hl.dsp.exit()'"))
 
 
 -- ── UTILITIES ───────────────────────────────────────────────────────────────

@@ -10,6 +10,7 @@ import qs.ui.topbar.statusarea.battery
 import qs.ui.topbar.statusarea.bluetooth
 import qs.ui.topbar.statusarea.wifi
 import qs.ui.topbar.statusarea.clock
+import qs.ui.topbar.statusarea.memory
 
 RowLayout {
     id: root
@@ -22,6 +23,7 @@ RowLayout {
     signal toggleBluetooth(int xPos)
     signal toggleBattery(int xPos)
     signal toggleVolume(int xPos)
+    signal toggleMemory(int xPos)
 
     property var hostWindow: null
     property int notifUnreadCount: 0
@@ -57,6 +59,12 @@ RowLayout {
         BTDeviceTray {
             Layout.alignment: Qt.AlignVCenter
             visible: implicitWidth > 0
+        }
+
+        Memory {
+            id: memoryIcon
+            Layout.alignment: Qt.AlignVCenter
+            onToggleMemory: (x) => root.toggleMemory(x)
         }
 
         Volume {

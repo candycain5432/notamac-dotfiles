@@ -71,6 +71,7 @@ FloatingWindow {
                 { name: "Bureau et Dock",             icon: "settings/dock.svg",          component: "DockPage", implemented: true },
                 { name: "Top Bar",                    icon: "settings/menu bar.svg",      component: "TopBarPage", implemented: true },
                 { name: "Moniteurs",                  icon: "settings/display.svg",       component: "MonitorsPage", implemented: true },
+                { name: "Trackpad",                   icon: "settings/trackpad.svg",      component: "TrackpadPage", implemented: true },
                 { name: "Spotlight",                  icon: "settings/spotlight.svg",     component: "SpotlightPage", implemented: true },
                 { name: "Fond d'écran",               icon: "settings/wallpaper.svg",     component: "WallpaperPage", implemented: true }
             ]
@@ -549,6 +550,7 @@ FloatingWindow {
                                 case "AiSettingsPage": return _aiComp
                                 case "ControlCenterPage": return _ccPageComp
                                 case "MonitorsPage": return _monitorsComp
+                                case "TrackpadPage": return _trackpadComp
                                 case "SpotlightPage": return _spotlightComp
                                 case "WallpaperPage": return _wallpaperComp
                                 case "AppearancePage": return _appearanceComp
@@ -574,6 +576,7 @@ FloatingWindow {
     Component { id: _aiComp; AiSettingsPage {} }
     Component { id: _ccPageComp; ControlCenterPage {} }
     Component { id: _monitorsComp; MonitorsPage {} }
+    Component { id: _trackpadComp; TrackpadPage {} }
     Component { id: _spotlightComp; SpotlightPage {} }
     Component { id: _appearanceComp; AppearancePage {} }
     Component { id: _transparencyComp; TransparencyPage {} }

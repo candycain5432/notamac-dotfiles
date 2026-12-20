@@ -11,7 +11,9 @@ hl.config({
 
         resize_on_border = true,
         allow_tearing = false,
-        layout = "dwindle",
+        -- hovergrow.lua: dwindle-style tiling where the window you rest the
+        -- mouse on for a second grows in place. Set to "dwindle" to undo.
+        layout = "lua:hovergrow",
 
         snap = {
             enabled = true,

@@ -80,6 +80,19 @@ ContentPage {
         }
 
         ConfigSwitch {
+            text: "Memory"
+            checked: ShellConfig.options.topbar.showMemory
+            onToggled: function(v) { ShellConfig.options.topbar.showMemory = v }
+        }
+
+        ConfigSwitch {
+            text: "Memory: only when it's getting full"
+            enabled: ShellConfig.options.topbar.showMemory
+            checked: ShellConfig.options.topbar.memoryOnlyWhenLow
+            onToggled: function(v) { ShellConfig.options.topbar.memoryOnlyWhenLow = v }
+        }
+
+        ConfigSwitch {
             text: I18n.tr("Icônes système (tray)")
             checked: ShellConfig.options.topbar.showSystemTray
             onToggled: function(v) { ShellConfig.options.topbar.showSystemTray = v }

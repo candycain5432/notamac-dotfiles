@@ -965,5 +965,12 @@
  "Aucun réseau trouvé": "No networks found",
  "Redémarrage…": "Restarting…",
  "Si le Wi-Fi ne trouve plus aucun réseau, cela relance la puce Wi-Fi. La connexion est coupée quelques secondes.": "If Wi-Fi stops finding any networks, this restarts the Wi-Fi chip. You're disconnected for a few seconds.",
- "Recherche de réseaux…": "Looking for networks…"
+ "Recherche de réseaux…": "Looking for networks…",
+ "Rejeter": "Reject",
+ "Cette commande utilise sudo. Ton mot de passe :": "This command uses sudo. Your password:",
+ "Mot de passe incorrect, réessaie :": "Wrong password, try again:",
+ "Trackpad": "Trackpad",
+ "Saisie": "Typing",
+ "Utiliser le trackpad pendant la saisie": "Use trackpad while typing",
+ "Le pointeur bouge et clique pendant que tu tapes. Désactivé, le trackpad se met en pause un instant quand tu tapes, pour que ta paume ne clique pas par accident.": "The pointer moves and clicks while you type. When off, the trackpad pauses for a moment as you type, so your palm can't click by accident."
 }

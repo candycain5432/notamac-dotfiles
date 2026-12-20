@@ -1,0 +1,4 @@
+#!/bin/sh
+# Commands from the AI panel run with this folder first on PATH, so their sudo
+# always asks through the panel (askpass, next to this file) instead of a terminal.
+exec /usr/bin/sudo -A "$@"

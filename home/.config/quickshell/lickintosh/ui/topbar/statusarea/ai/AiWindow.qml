@@ -63,7 +63,7 @@ Scope {
         + 'mkdir -p "$d" && cd "$d" || exit 1; export PATH="$HOME/.local/bin:$HOME/.claude/local:$PATH"; '
         + 'command -v claude >/dev/null 2>&1 || exit 127; exec claude "$@"'
 
-    property string sysDistro:   "NixOS"
+    property string sysDistro:   "Linux"
     property string sysDe:       "Hyprland"
     property string sysDatetime: ""
     property string sysWindow:   ""
@@ -82,6 +82,14 @@ Scope {
         command: ["sh", "-c", "date '+%A %d %B %Y, %H:%M'"]
         running: true
         stdout: StdioCollector { onStreamFinished: root.sysDatetime = text.trim() }
+    }
+
+    // Was hard-coded "NixOS": the AI then guessed at your package manager.
+    Process {
+        id: distroProc
+        command: ["sh", "-c", ". /etc/os-release 2>/dev/null && printf '%s' \"${PRETTY_NAME:-$NAME}\""]
+        running: true
+        stdout: StdioCollector { onStreamFinished: if (text.trim() !== "") root.sysDistro = text.trim() }
     }
 
     Process {
@@ -117,13 +125,15 @@ Scope {
             access += "- Ne combine jamais 'write' et 'edit' sur le même fichier dans une seule réponse.\n"
             access += "- N'écris jamais la commande, le chemin de fichier ou son contenu en clair dans ta phrase d'introduction juste avant le bloc — le bloc lui-même suffit, il s'affiche déjà à l'utilisateur. Une phrase courte annonçant l'action (ex: \"Je crée le fichier :\") suffit, sans répéter les détails techniques qui suivent.\n"
         }
+        access += "- Les commandes tournent sans terminal : rien ne peut y être tapé. Utilise les options non interactives (--noconfirm, -y…).\n"
+        access += "- sudo marche : le panneau demande lui-même le mot de passe à l'utilisateur, une fois par bloc. N'utilise sudo que si la commande en a vraiment besoin (jamais pour lire ou vérifier quelque chose), et mets les étapes qui en ont besoin dans un seul bloc. N'utilise ni pkexec ni su.\n"
         if (AiConfig.provider === "claude-code") {
             access += "- Tu peux aussi chercher sur le web avec ton outil WebSearch : utilise-le directement pour tout ce qui est récent ou que tu ne sais pas (météo, actualités, résultats, prix, horaires…), plutôt qu'un bloc run avec curl. Garde la liste des sources courte (1 ou 2 liens).\n"
         }
         var customSection = AiConfig.systemPrompt.trim().length > 0
             ? "\n\n## Instructions personnalisées\n" + AiConfig.systemPrompt.trim()
             : ""
-        return "## Style\n- Use casual tone, don't be formal!\n- Always be brief and to the point, unless asked otherwise\n- Don't repeat the user's question\n- Be approachable: avoid jargon, use analogies\n\n## Context (ignore when irrelevant)\n- You are a helpful sidebar assistant on a " + root.sysDistro + " Linux system\n- Desktop environment: " + root.sysDe + "\n- Current date & time: " + root.sysDatetime + "\n- Focused app: " + w + "\n\n" + access + "\n## Presentation\n- Use **bold** for keywords\n- Split long answers with h2 headers + emoji\n- Prefer bullet points\n- For comparisons: table first, then elaboration\n- Use $$ for LaTeX math" + customSection
+        return "## Style\n- Use casual tone, don't be formal!\n- Always be brief and to the point, unless asked otherwise\n- Don't repeat the user's question\n- Be approachable: avoid jargon, use analogies\n\n## Context (ignore when irrelevant)\n- You are a helpful sidebar assistant on a Linux system: " + root.sysDistro + "\n- Desktop environment: " + root.sysDe + "\n- Current date & time: " + root.sysDatetime + "\n- Focused app: " + w + "\n\n" + access + "\n## Presentation\n- Use **bold** for keywords\n- Split long answers with h2 headers + emoji\n- Prefer bullet points\n- For comparisons: table first, then elaboration\n- Use $$ for LaTeX math" + customSection
     }
 
     Presence {
@@ -162,6 +172,13 @@ Scope {
                 readonly property bool pendingVisible: tools.current !== null
                 readonly property int  pendingCount:   tools.queue.length
                 readonly property bool toolsBusy:      tools.busy
+                readonly property bool askpassActive:  tools.askpassActive
+
+                function submitPassword() {
+                    if (pwField.text === "") return
+                    tools.answerAskpass(pwField.text)
+                    pwField.text = ""
+                }
 
                 property real showProgress: 0
                 Behavior on showProgress {
@@ -182,6 +199,11 @@ Scope {
                     queueChangedCallback: {}
                     resultCallback: function(output) { win.injectToolResult(output) }
                     blockedCallback: function(cmd, reason) { win.blockedAction(cmd, reason) }
+                    onAskpassActiveChanged: {
+                        pwField.text = ""
+                        if (askpassActive) Qt.callLater(function() { pwField.forceActiveFocus() })
+                        else if (pwField.activeFocus) inputArea.forceActiveFocus()
+                    }
                 }
 
                 AiSpeech {
@@ -702,6 +724,46 @@ Scope {
                                 }
                             }
 
+                            // sudo asked for the password (see AiTools / tools/ai-sudo).
+                            Column {
+                                visible: win.askpassActive
+                                width: parent.width
+                                spacing: 4
+
+                                Text {
+                                    width: parent.width
+                                    text: tools.askpassRetry ? I18n.tr("Mot de passe incorrect, réessaie :")
+                                                             : I18n.tr("Cette commande utilise sudo. Ton mot de passe :")
+                                    color: tools.askpassRetry ? Theme.pick("#C0392B", "#FF8888") : Theme.pick("#8A5300", "#FFDD88")
+                                    font.pixelSize: 11
+                                    renderType: Text.NativeRendering
+                                    wrapMode: Text.Wrap
+                                }
+                                Rectangle {
+                                    width: parent.width
+                                    height: 28
+                                    radius: 8
+                                    color: Qt.rgba(0, 0, 0, 0.35)
+                                    border.width: pwField.activeFocus ? 1 : 0
+                                    border.color: Qt.rgba(1.0, 0.67, 0.27, 0.7)
+
+                                    TextInput {
+                                        id: pwField
+                                        anchors { fill: parent; leftMargin: 8; rightMargin: 8 }
+                                        verticalAlignment: TextInput.AlignVCenter
+                                        echoMode: TextInput.Password
+                                        passwordCharacter: "•"
+                                        color: "#FFFFFF"
+                                        font.pixelSize: 13
+                                        renderType: Text.NativeRendering
+                                        clip: true
+                                        Keys.onReturnPressed: win.submitPassword()
+                                        Keys.onEnterPressed:  win.submitPassword()
+                                        Keys.onEscapePressed: win.rejectCommand()
+                                    }
+                                }
+                            }
+
                             Row {
                                 spacing: 8
                                 anchors.right: parent.right
@@ -710,22 +772,25 @@ Scope {
                                     width: 72
                                     height: 28
                                     radius: 14
-                                    color: Qt.rgba(1, 1, 1, rejectMa.containsMouse ? 0.18 : 0.10)
+                                    opacity: (win.toolsBusy && !win.askpassActive) ? 0.5 : 1.0
+                                    // White on white in light mode: the button was invisible there.
+                                    color: Theme.pick(rejectMa.containsMouse ? Theme.fillControlHover : Theme.fillControl,
+                                                      Qt.rgba(1, 1, 1, rejectMa.containsMouse ? 0.18 : 0.10))
                                     Behavior on color { ColorAnimation { duration: 100 } }
-                                    Text { anchors.centerIn: parent; text: "Rejeter"; color: "#CCCCCC"; font.pixelSize: 12; renderType: Text.NativeRendering }
-                                    MouseArea { id: rejectMa; anchors.fill: parent; hoverEnabled: true; cursorShape: Qt.PointingHandCursor; onClicked: win.rejectCommand() }
+                                    Text { anchors.centerIn: parent; text: win.askpassActive ? I18n.tr("Annuler") : I18n.tr("Rejeter"); color: Theme.pick(Theme.textPrimary, "#CCCCCC"); font.pixelSize: 12; renderType: Text.NativeRendering }
+                                    MouseArea { id: rejectMa; anchors.fill: parent; hoverEnabled: true; cursorShape: Qt.PointingHandCursor; enabled: !win.toolsBusy || win.askpassActive; onClicked: win.rejectCommand() }
                                 }
 
                                 Rectangle {
                                     width: 80
                                     height: 28
                                     radius: 14
-                                    opacity: win.toolsBusy ? 0.5 : 1.0
+                                    opacity: (win.toolsBusy && !win.askpassActive) ? 0.5 : 1.0
                                     color: Qt.rgba(0.9, 0.5, 0.1, approveMa.containsMouse ? 0.75 : 0.55)
                                     Behavior on color { ColorAnimation { duration: 100 } }
                                     Text {
                                         anchors.centerIn: parent
-                                        text: win.toolsBusy ? "…" : I18n.tr("Approuver")
+                                        text: win.askpassActive ? "OK" : (win.toolsBusy ? "…" : I18n.tr("Approuver"))
                                         color: "#FFFFFF"; font.pixelSize: 12; font.weight: Font.Medium; renderType: Text.NativeRendering
                                     }
                                     MouseArea {
@@ -733,8 +798,8 @@ Scope {
                                         anchors.fill: parent
                                         hoverEnabled: true
                                         cursorShape: Qt.PointingHandCursor
-                                        enabled: !win.toolsBusy
-                                        onClicked: win.approveCommand()
+                                        enabled: !win.toolsBusy || win.askpassActive
+                                        onClicked: win.askpassActive ? win.submitPassword() : win.approveCommand()
                                     }
                                 }
                             }
