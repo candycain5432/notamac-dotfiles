@@ -15,41 +15,59 @@ ColumnLayout {
         trailing: TasksState.pending.length > 0 ? TasksState.pending.length + " left" : ""
     }
 
-    Repeater {
-        model: TasksState.tasks.slice(0, 6)
-        delegate: Item {
-            id: row
-            required property var modelData
-            Layout.fillWidth: true
-            implicitHeight: 19
+    // Scrolls with wheel/trackpad; shows ~6 rows, no scrollbar.
+    Flickable {
+        id: list
+        Layout.fillWidth: true
+        Layout.preferredHeight: Math.min(contentHeight, 6 * 19 + 5 * 8)
+        contentWidth: width
+        contentHeight: rows.implicitHeight
+        clip: true
+        boundsBehavior: Flickable.StopAtBounds
+        interactive: contentHeight > height
 
-            Rectangle {
-                id: box
-                anchors.verticalCenter: parent.verticalCenter
-                width: 13
-                height: 13
-                radius: 6.5
-                color: row.modelData.done ? t.st.mint : (ma.containsMouse ? Qt.rgba(1, 1, 1, 0.18) : "transparent")
-                border.width: 1.5
-                border.color: row.modelData.done ? t.st.mint : t.st.ink2
-            }
-            DashText {
-                anchors.left: box.right
-                anchors.leftMargin: 9
-                anchors.right: parent.right
-                anchors.verticalCenter: parent.verticalCenter
-                st: t.st
-                text: row.modelData.text
-                color: row.modelData.done ? t.st.ink3 : t.st.ink
-                font.pixelSize: 12
-                font.strikeout: row.modelData.done
-            }
-            MouseArea {
-                id: ma
-                anchors.fill: parent
-                hoverEnabled: true
-                cursorShape: Qt.PointingHandCursor
-                onClicked: TasksState.toggleTask(row.modelData.id)
+        ColumnLayout {
+            id: rows
+            width: list.width
+            spacing: 8
+
+            Repeater {
+                model: TasksState.tasks
+                delegate: Item {
+                    id: row
+                    required property var modelData
+                    Layout.fillWidth: true
+                    implicitHeight: 19
+
+                    Rectangle {
+                        id: box
+                        anchors.verticalCenter: parent.verticalCenter
+                        width: 13
+                        height: 13
+                        radius: 6.5
+                        color: row.modelData.done ? t.st.mint : (ma.containsMouse ? Qt.rgba(1, 1, 1, 0.18) : "transparent")
+                        border.width: 1.5
+                        border.color: row.modelData.done ? t.st.mint : t.st.ink2
+                    }
+                    DashText {
+                        anchors.left: box.right
+                        anchors.leftMargin: 9
+                        anchors.right: parent.right
+                        anchors.verticalCenter: parent.verticalCenter
+                        st: t.st
+                        text: row.modelData.text
+                        color: row.modelData.done ? t.st.ink3 : t.st.ink
+                        font.pixelSize: 12
+                        font.strikeout: row.modelData.done
+                    }
+                    MouseArea {
+                        id: ma
+                        anchors.fill: parent
+                        hoverEnabled: true
+                        cursorShape: Qt.PointingHandCursor
+                        onClicked: TasksState.toggleTask(row.modelData.id)
+                    }
+                }
             }
         }
     }

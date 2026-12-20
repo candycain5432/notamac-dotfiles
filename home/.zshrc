@@ -100,6 +100,7 @@ function y() {
 # ── ALIASES ─────────────────────────────────────────────────────────────────
 
 alias cls="clear"
+alias up="paru -Syu --noconfirm"
 
 # · fastfetch with the greeting scene chosen in the settings. fastfetch's
 #   config points at the chosen scene; "random" is resolved here. `fa koi`
