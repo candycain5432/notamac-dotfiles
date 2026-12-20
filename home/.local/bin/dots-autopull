@@ -23,6 +23,16 @@ notify_later() {
 [[ -d $DOTS/.git ]] || exit 0
 before=$(git -C "$DOTS" rev-parse HEAD 2>/dev/null) || exit 0
 
+# Links missing for any reason (a new entry, one skipped while the screen was
+# locked) are made now, while the shell isn't running yet.
+relink() {
+    local links_out
+    links_out=$("$DOTS/home/.local/bin/dots" link 2>&1)
+    case $links_out in
+        *"linked "*|*"skipped"*) printf '%s links:\n%s\n' "$(stamp)" "$links_out" >> "$log" ;;
+    esac
+}
+
 if ! out=$(GIT_TERMINAL_PROMPT=0 timeout 8 git -C "$DOTS" pull --ff-only --quiet 2>&1); then
     printf '%s pull failed: %s\n' "$(stamp)" "${out//$'\n'/ }" >> "$log"
     case $out in
@@ -30,16 +40,16 @@ if ! out=$(GIT_TERMINAL_PROMPT=0 timeout 8 git -C "$DOTS" pull --ff-only --quiet
             notify_later "Dotfiles not updated" \
                 "This machine has unsaved changes or commits in the way. Run dots save, then dots pull." ;;
     esac
+    relink
     exit 0
 fi
 
 after=$(git -C "$DOTS" rev-parse HEAD)
-[[ $before == "$after" ]] && exit 0
+[[ $before == "$after" ]] && { relink; exit 0; }
 
 count=$(git -C "$DOTS" rev-list --count "$before..$after")
 printf '%s updated %s..%s (%s commits)\n' "$(stamp)" "${before:0:7}" "${after:0:7}" "$count" >> "$log"
-# New entries in the links file get their links.
-"$DOTS/home/.local/bin/dots" link >> "$log" 2>&1
+relink
 # Hyprland read its config before this ran.
 if ! git -C "$DOTS" diff --quiet "$before" "$after" -- home/.config/hypr; then
     hyprctl reload >/dev/null 2>&1
