@@ -10,7 +10,7 @@ local mainMod = "SUPER"
 
 hl.config({
     binds = {
-        workspace_back_and_forth = true,
+        workspace_back_and_forth = false,
     },
 })
 
@@ -144,39 +144,11 @@ hl.bind(mainMod .. " + D", require("hyprlua/showdesktop").toggle)
 
 -- ── WORKSPACES ──────────────────────────────────────────────────────────────
 
--- The workspace each screen was showing before the one it shows now, so the
--- number of the workspace already here goes back to the one before it.
-local before  = {}
-local showing = {}
-
-for _, monitor in ipairs(hl.get_monitors() or {}) do
-    if monitor.active_workspace then
-        showing[monitor.name] = monitor.active_workspace.id
-    end
-end
-
-hl.on("workspace.active", function(workspace)
-    local monitor = workspace and workspace.monitor
-    if not monitor then
-        return
-    end
-    local name = monitor.name
-    if showing[name] ~= nil and showing[name] ~= workspace.id then
-        before[name] = showing[name]
-    end
-    showing[name] = workspace.id
-end)
-
+-- Pressing the number of the workspace you're already on keeps you there
+-- (no jumping back to the previous one).
 local function to_workspace(index)
     return function()
-        local monitor = hl.get_active_monitor()
-        local active  = hl.get_active_workspace()
-        local back    = monitor and before[monitor.name]
-        local target  = index
-        if active and active.id == index and back and back ~= index then
-            target = back
-        end
-        hl.dispatch(hl.dsp.focus({ workspace = target, on_current_monitor = true }))
+        hl.dispatch(hl.dsp.focus({ workspace = index, on_current_monitor = true }))
     end
 end
 
