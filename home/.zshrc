@@ -100,7 +100,25 @@ function y() {
 # ── ALIASES ─────────────────────────────────────────────────────────────────
 
 alias cls="clear"
-alias up="paru -Syu --noconfirm"
+
+# · up: system update in a tmux session named "update", so it keeps going if
+#   the terminal closes. Running up again while it exists reattaches to it
+#   instead of starting a second one. Without tmux it just runs paru here.
+function up() {
+    if (( ! $+commands[tmux] )); then
+        paru -Syu --noconfirm
+        return
+    fi
+    if ! tmux has-session -t update 2>/dev/null; then
+        tmux new-session -d -s update -n update \
+            'paru -Syu --noconfirm; s=$?; echo; echo "Update finished (exit $s). Press Enter to close."; read -r _'
+    fi
+    if [[ -n $TMUX ]]; then
+        tmux switch-client -t update
+    else
+        tmux attach-session -t update
+    fi
+}
 
 # · fastfetch with the greeting scene chosen in the settings. fastfetch's
 #   config points at the chosen scene; "random" is resolved here. `fa koi`
