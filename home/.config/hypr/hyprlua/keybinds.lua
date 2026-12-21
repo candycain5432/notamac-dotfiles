@@ -79,11 +79,25 @@ hl.bind(mainMod .. " + down",  hl.dsp.focus({ direction = "d" }))
 hl.bind("ALT + Tab",         hl.dsp.global("quickshell:switcher-next"))
 hl.bind("ALT + SHIFT + Tab", hl.dsp.global("quickshell:switcher-prev"))
 
--- · move the window itself
-hl.bind(mainMod .. " + SHIFT + left",  hl.dsp.window.move({ direction = "l" }))
-hl.bind(mainMod .. " + SHIFT + right", hl.dsp.window.move({ direction = "r" }))
-hl.bind(mainMod .. " + SHIFT + up",    hl.dsp.window.move({ direction = "u" }))
-hl.bind(mainMod .. " + SHIFT + down",  hl.dsp.window.move({ direction = "d" }))
+-- · move the window itself. A tiled window on a hovergrow workspace is moved
+-- by hovergrow.lua, the way dwindle does it: Hyprland's own move only swaps
+-- it with the window before or after it in its list there.
+local function move_window(dir)
+    return function()
+        local window = hl.get_active_window()
+        local ws = window and window.workspace
+        if window and not window.floating and (window.fullscreen or 0) == 0
+            and ws and ws.tiled_layout == "lua:hovergrow" then
+            hl.dispatch(hl.dsp.layout("move " .. dir))
+        else
+            hl.dispatch(hl.dsp.window.move({ direction = dir }))
+        end
+    end
+end
+hl.bind(mainMod .. " + SHIFT + left",  move_window("l"))
+hl.bind(mainMod .. " + SHIFT + right", move_window("r"))
+hl.bind(mainMod .. " + SHIFT + up",    move_window("u"))
+hl.bind(mainMod .. " + SHIFT + down",  move_window("d"))
 
 -- · drag and resize with the mouse
 hl.bind(mainMod .. " + mouse:272", hl.dsp.window.drag(),   { mouse = true })

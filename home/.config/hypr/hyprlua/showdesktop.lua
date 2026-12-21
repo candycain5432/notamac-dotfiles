@@ -6,7 +6,8 @@
 --
 -- The windows wait in a hidden workspace named after theirs (special:desktop-3
 -- for workspace 3), so a config reload can't strand them: it only forgets
--- their tiling order and which one had focus.
+-- their places and which one had focus. hovergrow.lua keeps their places:
+-- save() before they go, restore() while they come back.
 
 local ok, hovergrow = pcall(require, "hyprlua/hovergrow")
 if not ok or type(hovergrow) ~= "table" then
@@ -15,7 +16,7 @@ end
 
 local HIDDEN = "special:desktop-"
 
-local tucked = {} -- workspace name -> { order = addresses in tiling order, focused = address }
+local tucked = {} -- workspace name -> { order = addresses in tiling order, focused = address, tree = hovergrow's places }
 
 local M = {}
 
@@ -40,12 +41,18 @@ function M.untuck(name, refocus)
             hl.dispatch(hl.dsp.window.move({ workspace = target, follow = false, window = "address:" .. address }))
         end
     end
-    -- A window moved back tiles after the others, so go in the old order.
+    -- Each window takes its old place as it comes back.
+    if hovergrow and saved and saved.tree then
+        hovergrow.restore(name, saved.tree)
+    end
     for _, address in ipairs(saved and saved.order or {}) do
         back(address)
     end
     for _, window in ipairs(windows) do
         back(window.address)
+    end
+    if hovergrow then
+        hovergrow.restore(name, nil)
     end
 
     if refocus and saved and saved.focused and hl.get_window("address:" .. saved.focused) then
@@ -82,7 +89,11 @@ function M.tuck(ws)
     end
 
     local active = hl.get_active_window()
-    tucked[ws.name] = { order = order, focused = active and active.address }
+    tucked[ws.name] = {
+        order = order,
+        focused = active and active.address,
+        tree = hovergrow and ws.id and hovergrow.save(ws.id),
+    }
     for _, address in ipairs(order) do
         hl.dispatch(hl.dsp.window.move({ workspace = HIDDEN .. ws.name, follow = false, window = "address:" .. address }))
     end
