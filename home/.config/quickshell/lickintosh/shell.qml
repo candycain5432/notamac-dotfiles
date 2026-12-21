@@ -365,6 +365,15 @@ ShellRoot {
         }
     }
 
+    // Dynamic Island: qs -c lickintosh ipc call notch toggle|open|close|peek
+    IpcHandler {
+        target: "notch"
+        function toggle(): void { NotchState.toggleExpanded() }
+        function open(): void { NotchState.open() }
+        function close(): void { NotchState.close() }
+        function peek(): void { NotchState.setHovered(true) }
+    }
+
     IpcHandler {
         target: "memory"
         function toggle(): void {

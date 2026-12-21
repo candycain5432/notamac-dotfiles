@@ -14,6 +14,34 @@ ContentPage {
             checked: ShellConfig.options.topbar.notchVisible
             onToggled: function(v) { ShellConfig.options.topbar.notchVisible = v }
         }
+
+        ConfigSwitch {
+            text: I18n.tr("Coller au bord de l'écran")
+            enabled: ShellConfig.options.topbar.notchVisible
+            checked: ShellConfig.options.topbar.notchStyle !== "island"
+            onToggled: function(v) { ShellConfig.options.topbar.notchStyle = v ? "notch" : "island" }
+        }
+
+        ConfigSwitch {
+            text: I18n.tr("Masquer quand rien ne se passe")
+            enabled: ShellConfig.options.topbar.notchVisible
+            checked: ShellConfig.options.topbar.notchHideIdle
+            onToggled: function(v) { ShellConfig.options.topbar.notchHideIdle = v }
+        }
+
+        ConfigSwitch {
+            text: I18n.tr("Paroles en direct")
+            enabled: ShellConfig.options.topbar.notchVisible
+            checked: ShellConfig.options.topbar.notchLyrics
+            onToggled: function(v) { ShellConfig.options.topbar.notchLyrics = v }
+        }
+
+        ConfigSwitch {
+            text: I18n.tr("Notifications dans la notch")
+            enabled: ShellConfig.options.topbar.notchVisible
+            checked: ShellConfig.options.topbar.notchNotifications
+            onToggled: function(v) { ShellConfig.options.topbar.notchNotifications = v }
+        }
     }
 
     ContentSection {

@@ -6,113 +6,248 @@ import Quickshell
 import Quickshell.Services.UPower
 import qs.services
 
+// State of the Dynamic Island (the notch in the middle of the top bar).
+//   idle      the small notch; live activities show in its "ears"
+//   peek      pointer resting on it, or an alert: details with controls
+//   expanded  clicked open: Now Playing, to-do, timers, system
 Singleton {
     id: root
 
     reloadableId: "notchState"
 
+    // Free width between the menus and the status icons (set by TopBar).
     property real topbarZoneWidth: 220
 
-    property string visualState: "idle"
+    // ── Open state ───────────────────────────────────────────────
+    property bool expanded: false
+    property bool hoverPeek: false
+    // Expanded panel: 0 overview, 1 system. Timers card tab: 0 timer, 1 focus, 2 stopwatch.
+    property int page: 0
+    property int timerTab: 0
 
-    readonly property bool hovered:  root.visualState !== "idle"
-    readonly property bool expanded: root.visualState === "expanded"
+    readonly property bool alerting: root._urgent.length > 0 || root.alarmFiring || root.timerFiring
+    readonly property string visualState: root.expanded ? "expanded"
+                                        : (root.hoverPeek || root.alerting) ? "peek" : "idle"
+    readonly property bool hovered: root.visualState !== "idle"
 
-    function setHovered(on) {
-        if (root.visualState === "expanded") return
-        if (on) {
-            root.visualState = "peek"
-        } else if (root._urgent.length === 0) {
-            root.visualState = "idle"
-        }
+    function setHovered(on) { root.hoverPeek = on }
+    function toggleExpanded() { if (root.expanded) root.close(); else root.open() }
+    function open() {
+        if (root.timerActive) root.timerTab = 0
+        else if (root.pomodoroActive) root.timerTab = 1
+        else if (root.stopwatchActive) root.timerTab = 2
+        root.expanded = true
     }
+    function close() { root.expanded = false; root.hoverPeek = false }
 
-    function toggleExpanded() {
-        root.visualState = root.expanded ? (root._urgent.length > 0 ? "peek" : "idle") : "expanded"
-    }
+    // Alerts that arrive at shell start (devices already connected, Focus
+    // restored from the config) are not news: wait a moment before alerting.
+    property bool _armed: false
+    Timer { interval: 4000; running: true; onTriggered: root._armed = true }
 
-    function close() {
-        root.visualState = root._urgent.length > 0 ? "peek" : "idle"
-    }
-
+    // ── Battery ──────────────────────────────────────────────────
     readonly property var  _battery: UPower.displayDevice
-    readonly property bool batteryCharging: root._battery !== null
-                                             && root._battery.isLaptopBattery
-                                             && root._battery.state === UPowerDeviceState.Charging
+    readonly property bool hasBattery: root._battery !== null && root._battery.isLaptopBattery
+    readonly property bool batteryCharging: root.hasBattery && root._battery.state === UPowerDeviceState.Charging
     readonly property int  batteryPercent: root._battery ? Math.round(root._battery.percentage * 100) : 0
+    // "3 h 05" / "42 min" until empty (or full while charging); "" when unknown.
+    readonly property string batteryEta: {
+        if (!root.hasBattery) return ""
+        var s = root.batteryCharging ? root._battery.timeToFull : root._battery.timeToEmpty
+        if (!(s > 60)) return ""
+        var h = Math.floor(s / 3600), m = Math.round((s % 3600) / 60)
+        if (m === 60) { h++; m = 0 }
+        return h > 0 ? h + " h " + (m < 10 ? "0" : "") + m : m + " min"
+    }
 
+    // ── Formatting ───────────────────────────────────────────────
+    // 4:05 or 1:02:03. Countdowns round up, elapsed times round down.
+    function clock(ms, roundDown) {
+        var t = Math.max(0, roundDown ? Math.floor(ms / 1000) : Math.ceil(ms / 1000))
+        var h = Math.floor(t / 3600), m = Math.floor((t % 3600) / 60), s = t % 60
+        var ss = (s < 10 ? "0" : "") + s
+        if (h > 0) return h + ":" + (m < 10 ? "0" : "") + m + ":" + ss
+        return m + ":" + ss
+    }
+
+    // Temperature in the locale's unit (°F in the US), e.g. "41°".
+    readonly property bool fahrenheit: Qt.locale().measurementSystem === Locale.ImperialUSSystem
+    function temp(celsius) {
+        return Math.round(root.fahrenheit ? celsius * 9 / 5 + 32 : celsius) + "°"
+    }
+
+    // ── Alerts (short, then gone) ────────────────────────────────
     property var _urgent: []
+    readonly property var topUrgent: root._urgent.length > 0 ? root._urgent[root._urgent.length - 1] : null
 
     function _pushUrgent(kind, title, subtitle, icon, ttlMs) {
-        const now   = Date.now()
-        const entry = { id: kind + "_" + now, kind: kind, title: title, subtitle: subtitle || "", icon: icon || "", expiresAt: now + (ttlMs || 4000) }
-        const list  = root._urgent.filter(e => e.kind !== kind)
+        var now = Date.now()
+        var entry = { id: kind + "_" + now, kind: kind, title: title || "", subtitle: subtitle || "",
+                      icon: icon || "", expiresAt: now + (ttlMs || 4000) }
+        var list = root._urgent.filter(function(e) { return e.kind !== kind })
         list.push(entry)
         root._urgent = list
-        if (root.visualState === "idle") root.visualState = "peek"
+    }
+
+    function dismissUrgent() {
+        if (root._urgent.length > 0) root._urgent = root._urgent.slice(0, root._urgent.length - 1)
     }
 
     function notifyIncoming(appName, summary, appIcon) {
-        root._pushUrgent("notification", appName || "Notification", summary, appIcon, 4500)
+        if (!ShellConfig.options.topbar.notchNotifications) return
+        root._pushUrgent("notification", appName || I18n.tr("Notification"), summary, appIcon, 4500)
     }
 
+    // An alert under the pointer stays; it gets a short grace period once the pointer leaves.
     function _pruneUrgent() {
-        const now  = Date.now()
-        const kept = root._urgent.filter(e => e.expiresAt > now)
-        if (kept.length !== root._urgent.length) {
-            root._urgent = kept
-            if (kept.length === 0 && root.visualState === "peek") root.visualState = "idle"
-        }
+        if (root.hoverPeek || root._urgent.length === 0) return
+        var now = Date.now()
+        var kept = root._urgent.filter(function(e) { return e.expiresAt > now })
+        if (kept.length !== root._urgent.length) root._urgent = kept
     }
 
-    Timer { interval: 500; running: true; repeat: true; onTriggered: root._pruneUrgent() }
+    onHoverPeekChanged: {
+        if (root.hoverPeek || root._urgent.length === 0) return
+        var until = Date.now() + 1500
+        root._urgent = root._urgent.map(function(e) {
+            return e.expiresAt < until ? Object.assign({}, e, { expiresAt: until }) : e
+        })
+    }
 
-    readonly property var topUrgent: root._urgent.length > 0 ? root._urgent[root._urgent.length - 1] : null
+    Timer { interval: 400; running: root._urgent.length > 0; repeat: true; onTriggered: root._pruneUrgent() }
 
     readonly property bool alarmFiring: AlarmState.firingAlarmId !== ""
     readonly property bool timerFiring: TimerState.firing
 
-    onAlarmFiringChanged: if (root.alarmFiring && root.visualState === "idle") root.visualState = "peek"
-    onTimerFiringChanged: if (root.timerFiring && root.visualState === "idle") root.visualState = "peek"
-
+    // Bluetooth: alert when a device connects, with its battery when known.
     property var _btKnownConnected: ({})
+    property bool _btPrimed: false
 
     function _checkBluetoothTransitions() {
-        const devices      = BluetoothState.devices
-        const nowConnected = {}
+        var devices = BluetoothState.devices
+        var now = {}
         for (var i = 0; i < devices.length; i++) {
-            const d   = devices[i]
-            const key = d.bluetoothAddress || d.address || d.name
-            if (d.connected) nowConnected[key] = true
+            var d = devices[i]
+            if (d.connected) now[d.address || d.name] = d
         }
-        for (const key in nowConnected) {
-            if (!root._btKnownConnected[key]) {
-                var dev = null
-                for (var j = 0; j < devices.length; j++) {
-                    const kk = devices[j].bluetoothAddress || devices[j].address || devices[j].name
-                    if (kk === key) { dev = devices[j]; break }
-                }
-                root._pushUrgent("bluetooth", dev ? dev.name : "Bluetooth", I18n.tr("Connecté"), dev ? BluetoothState.deviceIcon(dev) : "", 3500)
+        if (root._btPrimed && root._armed) {
+            for (var key in now) {
+                if (root._btKnownConnected[key]) continue
+                var dev = now[key]
+                var pct = BluetoothState.batteryPercent(dev)
+                root._pushUrgent("bluetooth", dev.name || "Bluetooth",
+                                 I18n.tr("Connecté") + (pct >= 0 ? " · " + pct + "%" : ""),
+                                 BluetoothState.deviceIcon(dev), 3500)
             }
         }
-        root._btKnownConnected = nowConnected
+        var seen = {}
+        for (var k in now) seen[k] = true
+        root._btKnownConnected = seen
+        root._btPrimed = true
     }
 
-    Timer { interval: 1500; running: !GameMode.enabled; repeat: true; onTriggered: root._checkBluetoothTransitions() }
+    Timer { interval: 1500; running: !GameMode.enabled; repeat: true; triggeredOnStart: true; onTriggered: root._checkBluetoothTransitions() }
 
+    // Focus (do not disturb), set by NotifService: a short alert when it changes.
     property bool focusActive: false
-
-    readonly property string ambientKind: {
-        if (MediaCaptureState.cameraActive) return "capture-camera"
-        if (MediaCaptureState.micActive)    return "capture-mic"
-        if (MprisState.hasPlayer && MprisState.isPlaying) return "media"
-        if (TimerState.running)     return "timer"
-        if (StopwatchState.running) return "stopwatch"
-        if (GameMode.enabled)       return "gamemode"
-        if (root.focusActive)       return "focus"
-        return "none"
+    onFocusActiveChanged: {
+        if (!root._armed) return
+        root._pushUrgent("focus", I18n.tr("Focus"), root.focusActive ? I18n.tr("Activé") : I18n.tr("Désactivé"), "", 2200)
     }
 
-    readonly property string primaryKind: root.topUrgent ? root.topUrgent.kind : root.ambientKind
-    readonly property bool hasUrgentActivity: root.topUrgent !== null || root.alarmFiring || root.timerFiring
+    // Pomodoro: when a phase ends, offer to start the next one.
+    Connections {
+        target: PomodoroState
+        // Checked a moment later: reset() changes the phase before it zeroes
+        // the session count, and a reset is not worth an alert.
+        function onPhaseChanged() { Qt.callLater(root._phaseAlert) }
+    }
+
+    function _phaseAlert() {
+        if (!root._armed || root.expanded) return
+        if (PomodoroState.phase === "work" && PomodoroState.cyclesCompleted === 0) return
+        var brk = PomodoroState.phase !== "work"
+        root._pushUrgent("pomodoro-phase",
+                         brk ? I18n.tr("C'est l'heure de la pause") : I18n.tr("On s'y remet"),
+                         brk ? I18n.tr("Session %1 sur %2 terminée")
+                                   .replace("%1", ((PomodoroState.cyclesCompleted - 1) % PomodoroState.cyclesBeforeLongBreak) + 1)
+                                   .replace("%2", PomodoroState.cyclesBeforeLongBreak)
+                             : I18n.tr("Pause terminée"),
+                         "", 12000)
+    }
+
+    // ── Live activities (shown in the idle notch) ────────────────
+    readonly property bool timerActive: TimerState.running || (TimerState.totalMs > 0 && !TimerState.firing && TimerState.remainingAtPauseMs > 0)
+    readonly property real pomodoroPhaseMs: PomodoroState.phase === "work" ? PomodoroState.workMinutes * 60000
+                                          : PomodoroState.phase === "longBreak" ? PomodoroState.longBreakMinutes * 60000
+                                          : PomodoroState.breakMinutes * 60000
+    readonly property bool pomodoroActive: PomodoroState.running
+                                           || (PomodoroState.remainingAtPauseMs > 0 && PomodoroState.remainingAtPauseMs < root.pomodoroPhaseMs - 1000)
+    readonly property bool stopwatchActive: StopwatchState.running || StopwatchState.accumulatedMs > 0
+    readonly property bool captureActive: MediaCaptureState.cameraActive || MediaCaptureState.micActive
+
+    // Paused music stays in the notch for a while, so pausing it from the
+    // island doesn't make the controls vanish under the pointer.
+    property bool _mediaLinger: false
+    Timer {
+        id: _lingerTimer
+        interval: 45000
+        onTriggered: {
+            if (root.hoverPeek || root.expanded) restart()
+            else root._mediaLinger = false
+        }
+    }
+    Connections {
+        target: MprisState
+        function onIsPlayingChanged() {
+            if (MprisState.isPlaying) { _lingerTimer.stop(); root._mediaLinger = false }
+            else { root._mediaLinger = true; _lingerTimer.restart() }
+        }
+    }
+    readonly property bool mediaActive: MprisState.hasPlayer && MprisState.trackTitle !== ""
+                                        && (MprisState.isPlaying || root._mediaLinger)
+
+    // Most time-critical first: a running countdown beats the music.
+    readonly property var activities: {
+        var a = []
+        if (root.timerActive) a.push("timer")
+        if (root.pomodoroActive) a.push("pomodoro")
+        if (root.mediaActive) a.push("media")
+        if (root.stopwatchActive) a.push("stopwatch")
+        if (GameMode.enabled) a.push("gamemode")
+        if (a.length === 0 && root.captureActive) a.push("capture")
+        return a
+    }
+
+    readonly property string ambientKind: root.activities.length > 0 ? root.activities[0] : "none"
+    readonly property string primaryKind: root.alarmFiring ? "alarm"
+                                        : root.timerFiring ? "timer-done"
+                                        : root.topUrgent ? root.topUrgent.kind
+                                        : root.ambientKind
+    readonly property bool hasUrgentActivity: root.alerting
+
+    // ── Live lyrics (opt-in) ─────────────────────────────────────
+    readonly property bool lyricsWanted: ShellConfig.options.topbar.notchLyrics && root.mediaActive && MprisState.isPlaying
+    property bool _lyricsWatching: false
+    onLyricsWantedChanged: root._syncLyricsWatch()
+    function _syncLyricsWatch() {
+        if (root.lyricsWanted === root._lyricsWatching) return
+        root._lyricsWatching = root.lyricsWanted
+        LyricsState.watch(root.lyricsWanted)
+        MprisState.watchPosition(root.lyricsWanted)
+    }
+    Component.onCompleted: root._syncLyricsWatch()
+    Component.onDestruction: {
+        if (!root._lyricsWatching) return
+        LyricsState.watch(false)
+        MprisState.watchPosition(false)
+    }
+
+    readonly property bool lyricsReady: root.lyricsWanted && LyricsState.status === "ok" && LyricsState.synced
+    readonly property string lyricLine: {
+        if (!root.lyricsReady) return ""
+        var i = LyricsState.indexAt(MprisState.position)
+        var t = i >= 0 ? LyricsState.lines[i].text : ""
+        return t !== "" ? t : "♪"
+    }
 }

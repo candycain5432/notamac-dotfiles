@@ -57,6 +57,11 @@ Singleton {
 
             property JsonObject topbar: JsonObject {
                 property bool notchVisible:      true
+                // Dynamic Island: "notch" (hangs from the top edge) or "island" (floating pill)
+                property string notchStyle:         "notch"
+                property bool   notchHideIdle:      false
+                property bool   notchNotifications: false
+                property bool   notchLyrics:        false
                 property bool clockVisible:      true
                 property bool clockTextVisible:  true
                 property bool clockBadgeVisible: true
