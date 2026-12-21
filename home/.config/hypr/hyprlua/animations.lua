@@ -14,6 +14,10 @@ hl.animation({ leaf = "fadeIn", enabled = true, speed = 3, bezier = "macOut" })
 hl.animation({ leaf = "fadeOut", enabled = true, speed = 2.5, bezier = "macIn" })
 hl.animation({ leaf = "border", enabled = true, speed = 5, bezier = "macOut" })
 hl.animation({ leaf = "workspaces", enabled = true, speed = 5, bezier = "macOut", style = "slide" })
+-- The scratchpad (SUPER + C) rises from the bottom and drops back down. Hyprland
+-- names the side a workspace enters from, so "top" on the way out sends it down.
+hl.animation({ leaf = "specialWorkspaceIn",  enabled = true, speed = 4, bezier = "macOut", style = "slide bottom" })
+hl.animation({ leaf = "specialWorkspaceOut", enabled = true, speed = 3, bezier = "macIn",  style = "slide top" })
 
 hl.animation({ leaf = "layers", enabled = false })
 hl.animation({ leaf = "fadeLayers", enabled = false })

@@ -20,8 +20,8 @@ hl.config({
 hl.bind(mainMod .. " + Return", hl.dsp.exec_cmd(programs.terminal))
 hl.bind(mainMod .. " + E",      hl.dsp.exec_cmd(programs.fileManager))
 hl.bind(mainMod .. " + B",      hl.dsp.exec_cmd(programs.browser))
--- not in impasto; kept from lickintosh since the keys are free there
-hl.bind(mainMod .. " + C",      hl.dsp.exec_cmd(programs.codeEditor))
+-- not in impasto; kept from lickintosh since the key is free there
+-- (SUPER + C used to open the code editor; it is the scratchpad now)
 hl.bind(mainMod .. " + M",      hl.dsp.exec_cmd(programs.mediaPlayer))
 
 
@@ -88,6 +88,37 @@ hl.bind(mainMod .. " + SHIFT + down",  hl.dsp.window.move({ direction = "d" }))
 -- · drag and resize with the mouse
 hl.bind(mainMod .. " + mouse:272", hl.dsp.window.drag(),   { mouse = true })
 hl.bind(mainMod .. " + mouse:273", hl.dsp.window.resize(), { mouse = true })
+
+
+-- ── SCRATCHPAD ──────────────────────────────────────────────────────────────
+
+-- A hidden workspace for windows you want at hand but out of the way.
+-- SUPER + SHIFT + C sends the focused window there (you stay where you are);
+-- on a window that is already in the scratchpad it brings it back to the
+-- workspace underneath. SUPER + C shows or hides the scratchpad.
+local SCRATCHPAD = "scratchpad"
+
+local function scratchpad_send()
+    local window = hl.get_active_window()
+    if not window then
+        return
+    end
+
+    local ws = window.workspace
+    if ws and ws.special and ws.name == "special:" .. SCRATCHPAD then
+        local monitor = hl.get_active_monitor()
+        local below   = monitor and monitor.active_workspace
+        if below and below.id then
+            hl.dispatch(hl.dsp.window.move({ workspace = below.id }))
+        end
+        return
+    end
+
+    hl.dispatch(hl.dsp.window.move({ workspace = "special:" .. SCRATCHPAD, follow = false }))
+end
+
+hl.bind(mainMod .. " + SHIFT + C", scratchpad_send)
+hl.bind(mainMod .. " + C",         hl.dsp.workspace.toggle_special(SCRATCHPAD))
 
 
 -- ── WORKSPACES ──────────────────────────────────────────────────────────────
@@ -211,7 +242,8 @@ hl.bind(mainMod .. " + CTRL + R",  hl.dsp.exec_cmd("qs -c lickintosh kill; sleep
 hl.bind(mainMod .. " + Space",     hl.dsp.global("quickshell:spotlight"))
 hl.bind("XF86Search",            hl.dsp.global("quickshell:spotlight"))  -- Touch Bar search button
 hl.bind(mainMod .. " + comma",     hl.dsp.exec_cmd("quickshell -p ~/.config/quickshell/lickintosh/settings.qml"))
-hl.bind(mainMod .. " + SHIFT + C", hl.dsp.exec_cmd("hyprpicker -a"))
+-- colour picker (was SUPER + SHIFT + C, which is the scratchpad now)
+hl.bind(mainMod .. " + SHIFT + P", hl.dsp.exec_cmd("hyprpicker -a"))
 
 -- · screenshots: a region, saved to ~/Pictures/Screenshots and copied
 local capture_region = [[mkdir -p ~/Pictures/Screenshots && grim -g "$(slurp)" - | tee ~/Pictures/Screenshots/$(date +%F_%T).png | wl-copy]]
