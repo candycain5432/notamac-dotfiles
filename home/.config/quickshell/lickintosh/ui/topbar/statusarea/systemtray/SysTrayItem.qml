@@ -15,6 +15,8 @@ MouseArea {
     property bool showLabel: false
     property bool hovered: false
     property bool contextMenuOpen: false
+    // Monochrome tray icons that follow the light/dark scheme instead of the bar.
+    readonly property bool whiteIcon: /^Claude_status_icon/.test(item.id || "")
 
     Connections {
         target: WorkspaceWatcher
@@ -92,6 +94,11 @@ MouseArea {
                 anchors.fill: parent
                 anchors.margins: 2
                 source: root.item.icon
+                // Claude desktop sends a black icon while the system color scheme
+                // is light; the bar's own icons are always white, so lift it to white
+                // (brightness, not colorization: colorization keeps black black).
+                layer.enabled: root.whiteIcon
+                layer.effect: MultiEffect { brightness: 1 }
             }
         }
 
