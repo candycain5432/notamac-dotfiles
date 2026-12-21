@@ -1,5 +1,6 @@
 import QtQuick
 import QtQuick.Layouts
+import QtQuick.Window
 import Quickshell
 import Quickshell.Io
 
@@ -43,6 +44,11 @@ Item {
         }
     }
 
+    // To-do rows before the list scrolls: 6 on screens up to 800 px tall (the
+    // MacBook: 2560x1600 at 2x), one more for every 27 px (one row) beyond that,
+    // so a 1080 px screen shows 16.
+    readonly property int taskRows: 6 + Math.floor(Math.max(0, Screen.height - 800) / 27)
+
     // 32 px menu bar at the top; the dock sits in the bottom middle.
     readonly property int topY: 32 + 20
     readonly property int side: 30
@@ -76,7 +82,7 @@ Item {
         layer.effect: DashHalo {}
 
         Loader { Layout.fillWidth: true; active: dash.show("weather"); visible: active; sourceComponent: DashWeather { st: style } }
-        Loader { Layout.fillWidth: true; active: dash.show("tasks"); visible: active; sourceComponent: DashTasks { st: style } }
+        Loader { Layout.fillWidth: true; active: dash.show("tasks"); visible: active; sourceComponent: DashTasks { st: style; maxRows: dash.taskRows } }
         Item { Layout.fillHeight: true }
         Loader { Layout.fillWidth: true; active: dash.show("media"); visible: active; sourceComponent: DashMedia { st: style } }
     }

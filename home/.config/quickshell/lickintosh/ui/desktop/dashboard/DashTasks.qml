@@ -6,6 +6,8 @@ import qs.services
 ColumnLayout {
     id: t
     property var st
+    // Rows shown before the list scrolls; Dashboard.qml raises it on tall screens.
+    property int maxRows: 6
     spacing: 8
 
     DashHeader {
@@ -15,11 +17,11 @@ ColumnLayout {
         trailing: TasksState.pending.length > 0 ? TasksState.pending.length + " left" : ""
     }
 
-    // Scrolls with wheel/trackpad; shows ~6 rows, no scrollbar.
+    // Scrolls with wheel/trackpad past maxRows rows (19 px + 8 px gap each), no scrollbar.
     Flickable {
         id: list
         Layout.fillWidth: true
-        Layout.preferredHeight: Math.min(contentHeight, 6 * 19 + 5 * 8)
+        Layout.preferredHeight: Math.min(contentHeight, t.maxRows * 19 + (t.maxRows - 1) * 8)
         contentWidth: width
         contentHeight: rows.implicitHeight
         clip: true
