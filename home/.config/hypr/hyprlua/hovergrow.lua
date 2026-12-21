@@ -366,3 +366,12 @@ hl.on("window.active", function()
         hl.dispatch(hl.dsp.layout("grow"))
     end, { timeout = GROW_DELAY_MS, type = "oneshot" })
 end)
+
+-- For show desktop (showdesktop.lua): a workspace's tiled windows in the
+-- order they tile, so they can be put back in the same places.
+return {
+    order = function(workspace)
+        local last = placed[workspace]
+        return last and last.addresses or {}
+    end,
+}

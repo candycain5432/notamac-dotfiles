@@ -121,6 +121,13 @@ hl.bind(mainMod .. " + SHIFT + C", scratchpad_send)
 hl.bind(mainMod .. " + C",         hl.dsp.workspace.toggle_special(SCRATCHPAD))
 
 
+-- ── SHOW DESKTOP ────────────────────────────────────────────────────────────
+
+-- SUPER + D tucks this workspace's windows away to show the desktop; press it
+-- again (or go to another workspace) to bring them back. See showdesktop.lua.
+hl.bind(mainMod .. " + D", require("hyprlua/showdesktop").toggle)
+
+
 -- ── WORKSPACES ──────────────────────────────────────────────────────────────
 
 -- The workspace each screen was showing before the one it shows now, so the
