@@ -4,8 +4,9 @@ import Quickshell
 import Quickshell.Io
 
 // Frameless desktop dashboard drawn straight on the wallpaper:
-//   left: weather, to-do, lyrics + now playing   centre: date + clock, workspaces
-//   right: agenda, system, updates (repo + AUR), GitHub
+//   left: weather, to-do, updates (repo + AUR), lyrics + now playing
+//   centre: date + clock, workspaces
+//   right: agenda, system, GitHub
 // Settings: ~/.config/lickintosh/dashboard.json ("enabled", "widgets", "icalUrl"),
 // changed from Settings -> Desktop & Dock (tools/dashboard-config.py).
 Item {
@@ -77,6 +78,7 @@ Item {
 
         Loader { Layout.fillWidth: true; active: dash.show("weather"); visible: active; sourceComponent: DashWeather { st: style } }
         Loader { Layout.fillWidth: true; active: dash.show("tasks"); visible: active; sourceComponent: DashTasks { st: style } }
+        Loader { Layout.fillWidth: true; active: dash.show("updates"); visible: active; sourceComponent: DashUpdates { st: style } }
         Item { Layout.fillHeight: true }
         Loader { Layout.fillWidth: true; active: dash.show("media"); visible: active; sourceComponent: DashMedia { st: style } }
     }
@@ -92,7 +94,6 @@ Item {
 
         Loader { Layout.fillWidth: true; active: dash.show("agenda"); visible: active; sourceComponent: DashAgenda { st: style; config: dash.config } }
         Loader { Layout.fillWidth: true; active: dash.show("system"); visible: active; sourceComponent: DashSystem { st: style } }
-        Loader { Layout.fillWidth: true; active: dash.show("updates"); visible: active; sourceComponent: DashUpdates { st: style } }
         Item { Layout.fillHeight: true }
         Loader { Layout.fillWidth: true; active: dash.show("github"); visible: active; sourceComponent: DashGithub { st: style } }
     }
