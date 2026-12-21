@@ -120,6 +120,12 @@
                 "uid": "volumeWidget",
                 "x": 0,
                 "y": 5
+            },
+            {
+                "type": "keepAwakeWidget",
+                "uid": "keepAwakeWidget_1797877578573",
+                "x": 0,
+                "y": 6
             }
         ],
         "keepAwakeSeeded": true
@@ -268,7 +274,7 @@
         "clockFormat": "ddd d MMM HH:mm",
         "clockTextVisible": true,
         "clockVisible": true,
-        "memoryOnlyWhenLow": false,
+        "memoryOnlyWhenLow": true,
         "notchHideIdle": false,
         "notchLyrics": false,
         "notchNotifications": false,

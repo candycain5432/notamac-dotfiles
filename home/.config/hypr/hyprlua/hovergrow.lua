@@ -307,9 +307,14 @@ local function workspace_of(ctx)
     end
 end
 
+-- A workspace's key in the tables above: its id, or its name for a special
+-- workspace (the scratchpad), whose id Hyprland's Lua API gives as nil.
+local function key_of(ws)
+    return ws and (ws.id or ws.name)
+end
+
 local function workspace_id(ctx)
-    local ws = workspace_of(ctx)
-    return ws and ws.id
+    return key_of(workspace_of(ctx))
 end
 
 local function recalculate(ctx)
@@ -325,7 +330,7 @@ local function recalculate(ctx)
         present[addresses[i]] = true
     end
     local workspace = workspace_of(ctx)
-    local ws = workspace and workspace.id
+    local ws = key_of(workspace)
     local name = workspace and workspace.name
 
     local root
@@ -426,7 +431,7 @@ local function follow_mouse()
         return
     end
     local active = hl.get_active_workspace()
-    if active and active.id ~= drag.ws then
+    if active and key_of(active) ~= drag.ws then
         return -- the mouse is on another screen; layout messages would go there
     end
     drag.last_x, drag.last_y = cursor.x, cursor.y
@@ -655,8 +660,8 @@ hl.bind("SUPER + mouse:272", function()
     if window and cursor and not window.floating and (window.fullscreen or 0) == 0
         and ws and ws.tiled_layout == "lua:" .. NAME then
         dragging = {
-            address = window.address, ws = ws.id, x = cursor.x, y = cursor.y,
-            tree = prune(trees[ws.id]),
+            address = window.address, ws = key_of(ws), x = cursor.x, y = cursor.y,
+            tree = prune(trees[key_of(ws)]),
         }
     end
 end)
@@ -691,7 +696,7 @@ hl.on("window.active", function()
             return
         end
         local ws = window.workspace
-        if not ws or ws.tiled_layout ~= "lua:" .. NAME or grown[ws.id] == window.address then
+        if not ws or ws.tiled_layout ~= "lua:" .. NAME or grown[key_of(ws)] == window.address then
             return
         end
         hl.dispatch(hl.dsp.layout("grow"))
