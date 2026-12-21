@@ -22,6 +22,7 @@ ContentPage {
         { id: "media",   label: "Lecture en cours et paroles" },
         { id: "agenda",  label: "Agenda" },
         { id: "system",  label: "Système" },
+        { id: "updates", label: "Mises à jour" },
         { id: "github",  label: "GitHub" }
     ]
     property var dash: ({ enabled: true, widgets: {}, calendar: false })

@@ -15,7 +15,7 @@ import os
 import sys
 
 PATH = os.path.expanduser("~/.config/lickintosh/dashboard.json")
-WIDGETS = ["clock", "workspaces", "weather", "tasks", "media", "agenda", "system", "github"]
+WIDGETS = ["clock", "workspaces", "weather", "tasks", "media", "agenda", "system", "updates", "github"]
 
 
 def load():
