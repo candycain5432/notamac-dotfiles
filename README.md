@@ -6,6 +6,8 @@ desktop built with [Quickshell](https://quickshell.org)), plus zsh, kitty and Ne
 
 ![The desktop: video wallpaper with the dashboard widgets](assets/screenshot.jpg)
 
+![The Dynamic Island opened: now playing, to-do and timers](assets/island.jpg)
+
 ![Spotlight, the dock, then btop, fastfetch and Neovim tiling over the video wallpaper](assets/demo.gif)
 
 ## What's in here
@@ -14,7 +16,7 @@ desktop built with [Quickshell](https://quickshell.org)), plus zsh, kitty and Ne
 | --- | --- |
 | [`shell/`](home/.config/quickshell/lickintosh) | The desktop shell: menu bar, dock, Spotlight, Control Center, lock screen, desktop dashboard. A shortcut to `home/.config/quickshell/lickintosh`. |
 | `home/.config/lickintosh/` | The shell's settings: appearance, dock, desktop widgets, window transparency |
-| `home/.config/hypr/` | Hyprland (Lua config in `hyprlua/`) and hypridle |
+| `home/.config/hypr/` | Hyprland (Lua config in `hyprlua/`, with my own hover-to-grow layout) |
 | `home/.zshrc`, `home/.config/starship.toml` | zsh with Oh My Zsh and the starship prompt |
 | `home/.config/kitty`, `nvim`, `fastfetch`, `btop`, `cava`, `yazi` | Terminal and terminal apps (Neovim is NvChad-based) |
 | `home/.config/Thunar`, `imv`, `qt6ct`, `fontconfig`, `gtk-3.0`, `gtk-4.0` | Apps and theming |
@@ -33,9 +35,33 @@ Forked from lickintosh at commit
 [`ad51f1d`](https://github.com/kelian-4/lickintosh/tree/ad51f1d51ddba37d635033ba93960b678dd514d4)
 (2026-12-12). Since then:
 
-- **Desktop dashboard** on the wallpaper: clock, workspaces, weather, to-do, now
-  playing with lyrics, agenda (Google Calendar), system stats and GitHub
-  contributions. Each one can be turned off in Settings › Desktop & Dock.
+- **Desktop dashboard** on the wallpaper: clock, workspaces, weather, to-do
+  (scrolls when the list is long), now playing with lyrics, agenda (Google
+  Calendar), package updates, system stats and GitHub contributions. Each one
+  can be turned off in Settings › Desktop & Dock.
+- **Dynamic Island** replaces the notch. Live activities sit beside it (album
+  art and an equalizer, timers, focus sessions, stopwatch, camera/mic in use).
+  Hover for media or timer controls, or a glance at weather, to-dos and
+  battery. Click to open it: Now Playing with seek and lyrics, a to-do list
+  with quick add, timers, and a System tab with CPU history, memory, storage,
+  network and battery. Settings › Top Bar › Notch switches between the island
+  and a plain notch. `qs -c lickintosh ipc call notch toggle` opens it from a
+  keybind.
+- **To-Do app** (`lickintosh-todo`, in the dock): add tasks with an optional
+  description, edit in place, drag to reorder, undo a delete. It shares its
+  list with the dashboard and the island.
+- **Memory indicator** in the menu bar: turns amber or red when memory runs
+  low. Its panel shows the biggest apps with a Quit button and earlyoom's
+  activity.
+- **Auto appearance**: light during the day, dark at night, following sunrise
+  and sunset (or your own times). Settings › Appearance and the Control Center.
+- **Trackpad** page in Settings: use the trackpad while typing.
+- **Wi-Fi**: a reworked Wi-Fi panel and Settings page, with a Restart Wi-Fi
+  button for the T2's flaky Wi-Fi chip.
+- **Video wallpaper pauses on battery** (Settings › Wallpaper).
+- **AI assistant**: a Claude Code provider that uses your Claude login instead
+  of an API key, with web search. Commands that need `sudo` ask for the
+  password in the panel instead of hanging.
 - **Transparency** page in Settings: window opacity for kitty, Thunar, Zen and
   everything else, applied live.
 - **Video wallpaper on the lock screen**: the lock screen plays the desktop's
@@ -49,11 +75,24 @@ Forked from lickintosh at commit
   hides after 4 seconds (low-battery warnings stay).
 - **Spotlight**: a resting mouse pointer no longer steals the selection,
   category tiles fill the row, and web search uses DuckDuckGo.
-- **Light mode**: Spotlight, Control Center and the Apple menu are readable.
+- **Light mode**: Spotlight, Control Center, the Apple menu and every Settings
+  page are readable. The Claude tray icon stays white like the others.
+- **Runs on NVIDIA** too: shaders rebuilt for every backend, and the battery and
+  Bluetooth icons hide on a machine without them.
 - **Dock**: opens Nautilus instead of Dolphin, and clicking an app on another
   workspace no longer bounces back.
 - The Settings window quits when closed instead of staying in the background,
   and more text is in English.
+
+## Hyprland extras
+
+- **Hover-to-grow layout** (`hyprlua/hovergrow.lua`): tiles like dwindle, but
+  a small window you keep focused for a second grows to a usable size. Dragging
+  a window with Super splits the window you drop it on, just like dwindle.
+  Super+J turns growing off.
+- **Super+D** shows the desktop; press it again to bring the windows back.
+- **Super+Shift+T** reopens the app whose window you closed last.
+- **Super+Shift+arrows** move a window, **Super+right-drag** resizes it.
 
 ## Install
 
@@ -185,6 +224,8 @@ in `~/Pictures/wallpapers` on the other.
 | `brightnessctl` | Wraps brightnessctl so it controls the screen, not the T2 Touch Bar |
 | `ssh` | Tints the kitty window while you're connected to another computer |
 | `folder-color` | Colors folders in Thunar and Nautilus (right-click › Folder Color) |
+| `dots-autopull` | Pulls the latest dotfiles at login (see [On more than one machine](#on-more-than-one-machine)) |
+| `last-closed-watch`, `reopen-last-window` | Remember the last closed window and reopen it (Super+Shift+T) |
 | `nautilus-sidebar-patch` | Keeps the Nautilus sidebar always visible and Thunar-width |
 
 The Touch Bar and backlight scripts are for T2 MacBooks but do nothing harmful
