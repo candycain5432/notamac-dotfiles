@@ -972,5 +972,13 @@
  "Trackpad": "Trackpad",
  "Saisie": "Typing",
  "Utiliser le trackpad pendant la saisie": "Use trackpad while typing",
- "Le pointeur bouge et clique pendant que tu tapes. Désactivé, le trackpad se met en pause un instant quand tu tapes, pour que ta paume ne clique pas par accident.": "The pointer moves and clicks while you type. When off, the trackpad pauses for a moment as you type, so your palm can't click by accident."
+ "Le pointeur bouge et clique pendant que tu tapes. Désactivé, le trackpad se met en pause un instant quand tu tapes, pour que ta paume ne clique pas par accident.": "The pointer moves and clicks while you type. When off, the trackpad pauses for a moment as you type, so your palm can't click by accident.",
+ "Auto": "Auto",
+ "Clair de %1 à %2, sombre le reste du temps.": "Light from %1 to %2, dark the rest of the time.",
+ "Suivre le lever et le coucher du soleil": "Follow sunrise and sunset",
+ "Désactivé : utilise les heures ci-dessous": "Off: uses the times below",
+ "Lever %1, coucher %2 (d'après la météo)": "Sunrise %1, sunset %2 (from the weather)",
+ "Heures du soleil pas encore connues : utilise les heures ci-dessous": "Sun times not known yet: using the times below",
+ "Clair à": "Light at",
+ "Sombre à": "Dark at"
 }

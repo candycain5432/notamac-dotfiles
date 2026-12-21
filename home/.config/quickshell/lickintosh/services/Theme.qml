@@ -67,7 +67,12 @@ Singleton {
     readonly property string rawMode: ShellConfig.options.appearance.mode
     readonly property string rawPreset: ShellConfig.options.appearance.blurPreset
 
-    readonly property string mode: (root.rawMode === "light" || root.rawMode === "dark") ? root.rawMode : "glass"
+    // "auto" = light by day, dark by night (see the Auto section below)
+    readonly property bool autoMode: root.rawMode === "auto"
+    readonly property string mode: root.autoMode ? root.autoTarget
+        : ((root.rawMode === "light" || root.rawMode === "dark") ? root.rawMode : "glass")
+    // what the style pickers highlight: "auto", "glass", "light" or "dark"
+    readonly property string choice: root.autoMode ? "auto" : root.mode
 
     readonly property string blurPreset: {
         if (root.presetById(root.rawPreset) !== null)
@@ -176,6 +181,98 @@ Singleton {
 
     function setMode(m) {
         ShellConfig.options.appearance.mode = m
+    }
+
+    // ── Auto (light by day, dark by night) ──────────────────────────────
+    // Sun times are "HH:MM" local time. The shell takes them from the weather
+    // service and keeps the last ones in sunCache, so Auto still follows the sun
+    // offline; the Settings app (applyToCompositor false) only reads that file.
+    readonly property string sunrise: root.autoMode && root.applyToCompositor && WeatherState.sunrise !== "" ? WeatherState.sunrise : sunCacheAdapter.sunrise
+    readonly property string sunset:  root.autoMode && root.applyToCompositor && WeatherState.sunset  !== "" ? WeatherState.sunset  : sunCacheAdapter.sunset
+    readonly property bool followSun: ShellConfig.options.appearance.autoSchedule !== "custom"
+    readonly property bool sunKnown: root.sunrise !== "" && root.sunset !== ""
+    readonly property string autoLightAt: root.followSun && root.sunKnown ? root.sunrise : ShellConfig.options.appearance.autoLightAt
+    readonly property string autoDarkAt:  root.followSun && root.sunKnown ? root.sunset  : ShellConfig.options.appearance.autoDarkAt
+
+    function _minutesNow() {
+        var d = new Date()
+        return d.getHours() * 60 + d.getMinutes()
+    }
+
+    // "HH:MM" -> minutes since midnight, -1 when malformed
+    function parseClock(s) {
+        var m = /^\s*(\d{1,2}):(\d{2})/.exec(String(s))
+        if (!m) return -1
+        var h = parseInt(m[1], 10), mi = parseInt(m[2], 10)
+        if (h > 23 || mi > 59) return -1
+        return h * 60 + mi
+    }
+
+    function formatClock(s) {
+        var v = root.parseClock(s)
+        if (v < 0) return ""
+        var h = Math.floor(v / 60), mi = v % 60
+        return (h < 10 ? "0" : "") + h + ":" + (mi < 10 ? "0" : "") + mi
+    }
+
+    // minutes since midnight, refreshed by autoClock while Auto is picked
+    property int nowMinutes: root._minutesNow()
+
+    readonly property string autoTarget: {
+        var on = root.parseClock(root.autoLightAt)
+        var off = root.parseClock(root.autoDarkAt)
+        if (on < 0 || off < 0 || on === off)
+            return "dark"
+        var t = root.nowMinutes
+        var day = on < off ? (t >= on && t < off) : (t >= on || t < off)
+        return day ? "light" : "dark"
+    }
+
+    function setAutoSchedule(kind) {
+        ShellConfig.options.appearance.autoSchedule = kind
+    }
+
+    function setAutoTime(which, s) {
+        var v = root.formatClock(s)
+        if (v === "") return false
+        if (which === "light") ShellConfig.options.appearance.autoLightAt = v
+        else ShellConfig.options.appearance.autoDarkAt = v
+        return true
+    }
+
+    function _cacheSun() {
+        if (!root.applyToCompositor || !root.autoMode) return
+        var r = WeatherState.sunrise, s = WeatherState.sunset
+        if (r === "" || s === "") return
+        if (sunCacheAdapter.sunrise === r && sunCacheAdapter.sunset === s) return
+        sunCacheAdapter.sunrise = r
+        sunCacheAdapter.sunset = s
+    }
+
+    onSunriseChanged: root._cacheSun()
+    onSunsetChanged: root._cacheSun()
+
+    Timer {
+        id: autoClock
+        interval: 30000
+        repeat: true
+        running: root.autoMode
+        triggeredOnStart: true
+        onTriggered: root.nowMinutes = root._minutesNow()
+    }
+
+    FileView {
+        id: sunCache
+        path: Quickshell.env("HOME") + "/.local/state/lickintosh/sun-times.json"
+        watchChanges: !root.applyToCompositor
+        onFileChanged: reload()
+        onAdapterUpdated: if (root.applyToCompositor) writeAdapter()
+
+        JsonAdapter {
+            id: sunCacheAdapter
+            property string sunrise: ""
+            property string sunset: ""
+        }
     }
 
     function setBlurPreset(id) {
@@ -549,7 +646,13 @@ Singleton {
     Timer {
         id: settleTimer
         interval: 800
-        onTriggered: root.settled = true
+        onTriggered: {
+            root.settled = true
+            // Auto may have crossed sunrise/sunset while the shell wasn't running:
+            // bring GTK/Qt/icons in line with the mode it starts in
+            if (root.autoMode)
+                systemTimer.restart()
+        }
     }
 
     onModeChanged: if (root.settled) systemTimer.restart()

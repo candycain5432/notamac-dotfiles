@@ -19,7 +19,8 @@ Item {
     readonly property var modes: [
         { mode: "glass", label: "Liquid Glass", icon: "glass" },
         { mode: "light", label: "Clair", icon: "light" },
-        { mode: "dark", label: "Sombre", icon: "dark" }
+        { mode: "dark", label: "Sombre", icon: "dark" },
+        { mode: "auto", label: "Auto", icon: "auto" }
     ]
 
     readonly property var hyprItems: {
@@ -102,7 +103,7 @@ Item {
                 glassBackdrop: fan.glassBackdrop
                 label: I18n.tr(modeDrop.modelData.label)
                 icon: modeDrop.modelData.icon
-                picked: Theme.mode === modeDrop.modelData.mode
+                picked: Theme.choice === modeDrop.modelData.mode
                 onActivated: Theme.setMode(modeDrop.modelData.mode)
             }
         }

@@ -122,6 +122,11 @@ Singleton {
                 property real   glassDarkenThreshold: 0.70
                 property real   glassDarkenStrength: 0.50
                 property string accentOverride: ""
+                // mode "auto": light by day, dark by night. "sun" follows sunrise/sunset,
+                // "custom" switches at autoLightAt / autoDarkAt ("HH:MM", local time)
+                property string autoSchedule: "sun"
+                property string autoLightAt:  "07:00"
+                property string autoDarkAt:   "19:00"
                 property bool   blurApplied:  false
                 property string blurStatus:   ""
             }

@@ -37,7 +37,10 @@
         "glassTintDark": 0.45,
         "glassTintLight": 0.5,
         "layerIgnoreAlpha": 0.05,
-        "mode": "light",
+        "mode": "auto",
+        "autoSchedule": "sun",
+        "autoLightAt": "07:00",
+        "autoDarkAt": "19:00",
         "panelOpacity": 0.85,
         "reduceMotion": false
     },

@@ -1251,5 +1251,13 @@
  "Trackpad": "Trackpad",
  "Saisie": "Escritura",
  "Utiliser le trackpad pendant la saisie": "Usar el trackpad mientras escribes",
- "Le pointeur bouge et clique pendant que tu tapes. Désactivé, le trackpad se met en pause un instant quand tu tapes, pour que ta paume ne clique pas par accident.": "El puntero se mueve y hace clic mientras escribes. Si está desactivado, el trackpad se pausa un momento al escribir, para que la palma no haga clic por accidente."
+ "Le pointeur bouge et clique pendant que tu tapes. Désactivé, le trackpad se met en pause un instant quand tu tapes, pour que ta paume ne clique pas par accident.": "El puntero se mueve y hace clic mientras escribes. Si está desactivado, el trackpad se pausa un momento al escribir, para que la palma no haga clic por accidente.",
+ "Auto": "Automático",
+ "Clair de %1 à %2, sombre le reste du temps.": "Claro de %1 a %2, oscuro el resto del tiempo.",
+ "Suivre le lever et le coucher du soleil": "Seguir el amanecer y el atardecer",
+ "Désactivé : utilise les heures ci-dessous": "Desactivado: usa las horas de abajo",
+ "Lever %1, coucher %2 (d'après la météo)": "Amanecer %1, atardecer %2 (según el tiempo)",
+ "Heures du soleil pas encore connues : utilise les heures ci-dessous": "Horas del sol aún desconocidas: usa las horas de abajo",
+ "Clair à": "Claro a las",
+ "Sombre à": "Oscuro a las"
 }

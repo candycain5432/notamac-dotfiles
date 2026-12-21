@@ -22,6 +22,64 @@ ContentPage {
         { name: I18n.tr("Graphite"), hex: "#8e8e93" }
     ]
 
+    component MiniWindow: Rectangle {
+        id: mini
+
+        required property var pal
+        required property color windowTint
+        required property color sidebarTint
+
+        width: 84
+        height: 52
+        radius: 6
+        color: mini.windowTint
+        border.width: 1
+        border.color: mini.pal.panelRim
+        clip: true
+
+        Rectangle {
+            width: 22
+            height: parent.height
+            color: mini.sidebarTint
+        }
+
+        Rectangle { x: 28; y: 8;  width: 40; height: 4; radius: 2; color: mini.pal.textSecondary }
+        Rectangle { x: 28; y: 18; width: 52; height: 3; radius: 1.5; color: mini.pal.textTertiary }
+        Rectangle { x: 28; y: 25; width: 46; height: 3; radius: 1.5; color: mini.pal.textTertiary }
+        Rectangle { x: 28; y: 36; width: 20; height: 7; radius: 3.5; color: mini.pal.accent }
+    }
+
+    component AutoTimeField: Rectangle {
+        id: atf
+
+        required property string which
+        readonly property string value: atf.which === "light" ? ShellConfig.options.appearance.autoLightAt : ShellConfig.options.appearance.autoDarkAt
+
+        Layout.preferredWidth: 76
+        Layout.preferredHeight: 30
+        radius: 7
+        color: Theme.fillControl
+        border.color: _atfInput.activeFocus ? Theme.accent : Theme.controlRim
+        border.width: 1
+
+        TextInput {
+            id: _atfInput
+            anchors.fill: parent
+            anchors.margins: 6
+            horizontalAlignment: TextInput.AlignHCenter
+            verticalAlignment: TextInput.AlignVCenter
+            color: Theme.textPrimary
+            font.pixelSize: 14
+            maximumLength: 5
+            inputMethodHints: Qt.ImhTime
+            text: atf.value
+            onEditingFinished: {
+                if (!Theme.setAutoTime(atf.which, text))
+                    text = atf.value
+            }
+        }
+    }
+
     component StyleTile: Item {
         id: tile
 
@@ -30,6 +88,10 @@ ContentPage {
         property string palette: "glass"
         property color windowTint: tile.pal.window
         property color sidebarTint: tile.pal.panel
+        // when set, the right half of the preview shows this palette (Auto tile)
+        property string palette2: ""
+        property color windowTint2: "transparent"
+        property color sidebarTint2: "transparent"
         signal picked()
 
         readonly property var pal: Theme.palettes[tile.palette]
@@ -49,27 +111,28 @@ ContentPage {
                 GradientStop { position: 1.0; color: "#e0728a" }
             }
 
-            Rectangle {
+            MiniWindow {
                 x: 10
                 y: 10
-                width: 84
-                height: 52
-                radius: 6
-                color: tile.windowTint
-                border.width: 1
-                border.color: tile.pal.panelRim
+                pal: tile.pal
+                windowTint: tile.windowTint
+                sidebarTint: tile.sidebarTint
+            }
+
+            Item {
+                visible: tile.palette2 !== ""
+                x: 66
+                width: 66
+                height: parent.height
                 clip: true
 
-                Rectangle {
-                    width: 22
-                    height: parent.height
-                    color: tile.sidebarTint
+                MiniWindow {
+                    x: 10 - 66
+                    y: 10
+                    pal: Theme.palettes[tile.palette2 !== "" ? tile.palette2 : tile.palette]
+                    windowTint: tile.windowTint2
+                    sidebarTint: tile.sidebarTint2
                 }
-
-                Rectangle { x: 28; y: 8;  width: 40; height: 4; radius: 2; color: tile.pal.textSecondary }
-                Rectangle { x: 28; y: 18; width: 52; height: 3; radius: 1.5; color: tile.pal.textTertiary }
-                Rectangle { x: 28; y: 25; width: 46; height: 3; radius: 1.5; color: tile.pal.textTertiary }
-                Rectangle { x: 28; y: 36; width: 20; height: 7; radius: 3.5; color: tile.pal.accent }
             }
 
             Rectangle {
@@ -184,7 +247,7 @@ ContentPage {
 
             StyleTile {
                 label: I18n.tr("Liquid Glass")
-                selected: Theme.mode === "glass"
+                selected: Theme.choice === "glass"
                 palette: "glass"
                 windowTint: "#40ffffff"
                 sidebarTint: "#30ffffff"
@@ -193,7 +256,7 @@ ContentPage {
 
             StyleTile {
                 label: I18n.tr("Clair")
-                selected: Theme.mode === "light"
+                selected: Theme.choice === "light"
                 palette: "light"
                 windowTint: "#99ffffff"
                 sidebarTint: "#66ffffff"
@@ -202,12 +265,67 @@ ContentPage {
 
             StyleTile {
                 label: I18n.tr("Sombre")
-                selected: Theme.mode === "dark"
+                selected: Theme.choice === "dark"
                 palette: "dark"
                 windowTint: "#99000000"
                 sidebarTint: "#66000000"
                 onPicked: Theme.setMode("dark")
             }
+
+            StyleTile {
+                label: I18n.tr("Auto")
+                selected: Theme.choice === "auto"
+                palette: "light"
+                windowTint: "#99ffffff"
+                sidebarTint: "#66ffffff"
+                palette2: "dark"
+                windowTint2: "#99000000"
+                sidebarTint2: "#66000000"
+                onPicked: Theme.setMode("auto")
+            }
+        }
+
+        CFText {
+            visible: Theme.autoMode
+            Layout.fillWidth: true
+            wrapMode: Text.WordWrap
+            font.pixelSize: 12
+            gray: true
+            text: I18n.tr("Clair de %1 à %2, sombre le reste du temps.").arg(Theme.formatClock(Theme.autoLightAt)).arg(Theme.formatClock(Theme.autoDarkAt))
+        }
+
+        ConfigSwitch {
+            visible: Theme.autoMode
+            text: I18n.tr("Suivre le lever et le coucher du soleil")
+            description: !Theme.followSun ? I18n.tr("Désactivé : utilise les heures ci-dessous")
+                : (Theme.sunKnown ? I18n.tr("Lever %1, coucher %2 (d'après la météo)").arg(Theme.formatClock(Theme.sunrise)).arg(Theme.formatClock(Theme.sunset))
+                                  : I18n.tr("Heures du soleil pas encore connues : utilise les heures ci-dessous"))
+            checked: Theme.followSun
+            onToggled: function(v) { Theme.setAutoSchedule(v ? "sun" : "custom") }
+        }
+
+        RowLayout {
+            visible: Theme.autoMode && (!Theme.followSun || !Theme.sunKnown)
+            Layout.fillWidth: true
+            spacing: 10
+
+            CFText {
+                text: I18n.tr("Clair à")
+                font.pixelSize: 14
+            }
+
+            AutoTimeField { which: "light" }
+
+            Item { Layout.preferredWidth: 10 }
+
+            CFText {
+                text: I18n.tr("Sombre à")
+                font.pixelSize: 14
+            }
+
+            AutoTimeField { which: "dark" }
+
+            Item { Layout.fillWidth: true }
         }
     }
 
