@@ -47,3 +47,4 @@
 .local/bin/ssh
 .local/bin/last-closed-watch
 .local/bin/reopen-last-window
+.local/share/applications/lickintosh-todo.desktop

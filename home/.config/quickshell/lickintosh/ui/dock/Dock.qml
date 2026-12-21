@@ -98,6 +98,10 @@ Scope {
             return Qt.resolvedUrl("file://" + Quickshell.shellDir + "/assets/pngs/launchpad.png")
         if (dockRoot.pinnedKey(entry) === "settings-app")
             return Qt.resolvedUrl("file://" + Quickshell.env("HOME") + "/.icons/" + Theme.iconTheme + "/apps/scalable/preferences-system.svg")
+        if (dockRoot.pinnedKey(entry) === "todo-app") {
+            var todoIcon = IconResolver.byName("gnome-todo")
+            if (todoIcon !== "") return todoIcon
+        }
         if (dockRoot._isThemeName(entry.icon)) {
             var byName = IconResolver.byName(entry.icon)
             if (byName !== "") return byName
@@ -134,12 +138,14 @@ Scope {
         var t = c.title || ""
         if (t === I18n.tr("Installateur Lickintosh")) return "installer-app"
         if (t === I18n.tr("Réglages")) return "settings-app"
+        if (t === "To-Do") return "todo-app"
         return ""
     }
 
     function ownWindowName(id) {
         if (id === "installer-app") return I18n.tr("Installateur Lickintosh")
         if (id === "settings-app") return I18n.tr("Réglages")
+        if (id === "todo-app") return "To-Do"
         return ""
     }
 
@@ -177,7 +183,7 @@ Scope {
                 if (fromEntry !== "") return fromEntry
             }
         }
-        var own = ({ "installer-app": "system-software-install", "settings-app": "preferences-system" })[resolveAppId(c).toLowerCase()]
+        var own = ({ "installer-app": "system-software-install", "settings-app": "preferences-system", "todo-app": "gnome-todo" })[resolveAppId(c).toLowerCase()]
         if (own) {
             var ownPath = IconResolver.byName(own)
             if (ownPath !== "") return ownPath
@@ -400,6 +406,8 @@ Scope {
 
     function launchDetached(cmd) {
         if (!cmd || cmd === "") return
+        // The shell's To-Do app (todo.qml), pinned from its running window.
+        if (cmd === "todo-app") cmd = Quickshell.shellDir + "/tools/lickintosh-todo"
         dockRoot.dispatchLua('hl.dsp.exec_cmd("' + cmd.replace(/"/g, '\\"') + '")')
     }
 

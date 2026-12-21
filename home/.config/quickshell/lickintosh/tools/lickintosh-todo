@@ -1,0 +1,10 @@
+#!/bin/sh
+# Open the To-Do app (todo.qml), or bring it to the front if it is already open.
+# The pgrep pattern is anchored with ^ so it can't match this script.
+dir=$(cd "$(dirname "$(readlink -f "$0")")/.." && pwd)
+if pgrep -f '^(/usr/bin/)?quickshell -p .*/todo\.qml' >/dev/null; then
+    addr=$(hyprctl clients -j | jq -r 'first(.[] | select(.class == "org.quickshell" and .title == "To-Do") | .address) // empty')
+    [ -n "$addr" ] && hyprctl dispatch "hl.dsp.focus({ window = \"address:$addr\" })" >/dev/null
+    exit 0
+fi
+exec quickshell -p "$dir/todo.qml"

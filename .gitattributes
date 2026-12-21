@@ -7,3 +7,4 @@
 home/.config/lickintosh/shell-config.json filter=home
 home/.config/qt6ct/qt6ct.conf filter=home
 home/.config/Thunar/uca.xml filter=home
+home/.local/share/applications/lickintosh-todo.desktop filter=home

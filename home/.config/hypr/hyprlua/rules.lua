@@ -35,6 +35,13 @@ hl.window_rule({
     center = true,
 })
 
+-- The shell's To-Do app (quickshell/lickintosh/todo.qml)
+hl.window_rule({
+    match = { class = "^org\\.quickshell$", title = "^To-Do$" },
+    float = true,
+    center = true,
+})
+
 hl.window_rule({
     match = { title = "^([Pp]icture[-\\s]?[Ii]n[-\\s]?[Pp]icture)(.*)$" },
     float = true,

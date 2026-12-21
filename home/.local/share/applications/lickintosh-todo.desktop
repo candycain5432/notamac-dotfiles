@@ -1,0 +1,10 @@
+[Desktop Entry]
+Type=Application
+Name=To-Do
+GenericName=To-do list
+Comment=Add, describe, reorder and tick off your to-dos
+Exec=@HOME@/.config/quickshell/lickintosh/tools/lickintosh-todo
+Icon=gnome-todo
+Categories=Utility;
+Keywords=todo;tasks;reminders;list;checklist;
+StartupNotify=false
