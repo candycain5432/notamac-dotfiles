@@ -499,7 +499,7 @@ ContentPage {
         }
 
         CFText {
-            text: I18n.tr("Nécessite whisper-cpp et un modèle ggml compatible installés sur le système.")
+            text: I18n.tr("Appuie sur Super+G ou clique sur le micro du panneau, et parle : la réponse est lue par GLaDOS. Ta voix reste sur cet ordinateur ; seule la question écrite part vers l'IA. À installer une fois : tools/ai-voice/setup.sh")
             font.pixelSize: 11
             gray: true
             Layout.fillWidth: true

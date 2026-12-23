@@ -4,6 +4,7 @@ import QtQuick.Layouts
 import QtQuick.VectorImage
 import QtQuick.Shapes
 import Quickshell
+import Quickshell.Hyprland
 import Quickshell.Wayland
 import Quickshell.Io
 import qs.components
@@ -21,6 +22,7 @@ Scope {
 
     property bool opened: false
     signal closing()
+    signal openRequested()
 
     // Qt never wraps the lines of a fenced (```) code block, so a long command ran out
     // of its bubble. Indented code blocks do wrap: show fenced blocks as those. Only
@@ -68,12 +70,68 @@ Scope {
     property string sysDatetime: ""
     property string sysWindow:   ""
 
+    // The last message was spoken: the reply is read aloud. Typed messages get a silent
+    // one. Stays on while that reply waits for you to approve an action.
+    property bool voiceTurn: false
+
+    // Out here rather than in the window, so the models stay loaded between two openings.
+    AiSpeech { id: speech }
+
+    // SUPER + G (hypr/hyprlua/keybinds.lua): the same as a click on the microphone, from
+    // anywhere. Opens the panel already listening; again = send now, or stop her talking.
+    GlobalShortcut {
+        name: "ai-voice"
+        description: "Talk to the assistant"
+        onPressed: {
+            if (root.opened && panelLoader.item) { panelLoader.item.micClicked(); return }
+            root.openRequested()
+            speech.start()
+        }
+    }
+
+    // Spoken replies are in character as GLaDOS. Left to itself the model settles into one
+    // kind of joke, so the kind is drawn here for each message, never the same twice in a row.
+    readonly property var insultStyles: [
+        "a blunt put-down of ten words or fewer",
+        "a compliment that turns out to be an insult",
+        "mock concern for the user's wellbeing",
+        "a false apology for how disappointing they are",
+        "a made-up test result, statistic or note in their file",
+        "a polite prediction of how they will fail",
+        "a pointed rhetorical question",
+        "a comparison with a household object or a failed test subject",
+        "a helpful tip that is really an insult",
+        "a dry understatement"
+    ]
+    property string insultStyle: ""
+    property bool   inCharacterBefore: false   // she has already spoken since the shell started
+
+    function pickInsultStyle() {
+        var others = root.insultStyles.filter(function(s) { return s !== root.insultStyle })
+        root.insultStyle = others[Math.floor(Math.random() * others.length)]
+        root.inCharacterBefore = true
+    }
+
+    readonly property string gladosPrompt: "\n\n## Voice (takes priority over Style and Presentation)\n"
+        + "The user spoke their last message, and your reply is read aloud in the voice of GLaDOS, from the Portal games. Be her: the facility's AI, stuck running errands on this human's computer.\n"
+        + "- Manner: calm, polite, clinical and passive-aggressive. She never raises her voice and never sounds angry; the insult sits inside a perfectly pleasant sentence, as if it were a neutral observation. She sounds faintly surprised whenever the human manages something.\n"
+        + "- Every reply has exactly one insult, aimed at the user personally and tied to what they just said. For this reply, make it: " + root.insultStyle + ".\n"
+        + "- She is good at her job: the answer itself is correct, complete and clear, and she does what is asked. Never refuse or give a wrong answer for the sake of the joke.\n"
+        + "- Tests, science, neurotoxin and cake may come up now and then, not in every reply. Write new lines instead of quoting the games, and don't repeat a joke from earlier in the chat.\n"
+        + "- No swearing, and nothing about looks, weight, family, health or identity. If the user seems truly upset or something is urgent, drop the act and just help.\n"
+        + "- Stay in character: no winking, no explaining the joke, no stage directions.\n"
+        + "- Answer in English, in one to three short sentences, unless they ask for more. Plain sentences only: no headings, lists, tables, bold, emoji, links or list of sources.\n"
+        + "- Action blocks still work: they are shown on screen and not read aloud. Keep everything inside them strictly normal: no jokes in commands or files. Before one, a single short line in character is enough.\n"
+        + "- The message comes from speech recognition: if a word looks wrong, go with what was most likely said, without commenting on it."
+
     // Read again each time the panel opens: they used to be read once, when the shell
     // started, so "today" could be days old (and web searches go by it).
     onOpenedChanged: {
         if (root.opened) {
             dateProc.running = true
             windowProc.running = true
+        } else {
+            speech.cancel()
         }
     }
 
@@ -133,7 +191,10 @@ Scope {
         var customSection = AiConfig.systemPrompt.trim().length > 0
             ? "\n\n## Instructions personnalisées\n" + AiConfig.systemPrompt.trim()
             : ""
-        return "## Style\n- Use casual tone, don't be formal!\n- Always be brief and to the point, unless asked otherwise\n- Don't repeat the user's question\n- Be approachable: avoid jargon, use analogies\n\n## Context (ignore when irrelevant)\n- You are a helpful sidebar assistant on a Linux system: " + root.sysDistro + "\n- Desktop environment: " + root.sysDe + "\n- Current date & time: " + root.sysDatetime + "\n- Focused app: " + w + "\n\n" + access + "\n## Presentation\n- Use **bold** for keywords\n- Split long answers with h2 headers + emoji\n- Prefer bullet points\n- For comparisons: table first, then elaboration\n- Use $$ for LaTeX math" + customSection
+        var voiceSection = root.voiceTurn ? root.gladosPrompt
+            : root.inCharacterBefore ? "\n\n## Tone\n- This message was typed: answer as your normal self, even if earlier replies were in character as GLaDOS."
+            : ""
+        return "## Style\n- Use casual tone, don't be formal!\n- Always be brief and to the point, unless asked otherwise\n- Don't repeat the user's question\n- Be approachable: avoid jargon, use analogies\n\n## Context (ignore when irrelevant)\n- You are a helpful sidebar assistant on a Linux system: " + root.sysDistro + "\n- Desktop environment: " + root.sysDe + "\n- Current date & time: " + root.sysDatetime + "\n- Focused app: " + w + "\n\n" + access + "\n## Presentation\n- Use **bold** for keywords\n- Split long answers with h2 headers + emoji\n- Prefer bullet points\n- For comparisons: table first, then elaboration\n- Use $$ for LaTeX math" + customSection + voiceSection
     }
 
     Presence {
@@ -143,6 +204,7 @@ Scope {
     }
 
     Loader {
+        id: panelLoader
         active: presence.present
         sourceComponent: Component {
             PanelWindow {
@@ -206,13 +268,35 @@ Scope {
                     }
                 }
 
-                AiSpeech {
-                    id: speech
-                    resultCallback: function(text) {
-                        inputArea.text = (inputArea.text.length > 0 ? inputArea.text + " " : "") + text
-                        inputArea.cursorPosition = inputArea.text.length
+                Connections {
+                    target: speech
+                    // Sent right away; anything already typed goes along, in front.
+                    function onHeard(text) {
+                        if (win.loading) return
+                        if (text === "") {
+                            micHint.restart()
+                            return
+                        }
+                        var typed = inputArea.text.trim()
+                        inputArea.text = ""
+                        win.sendMessage((typed !== "" && !AiCommands.isSlashCommand(typed) ? typed + " " : "") + text, true)
                     }
-                    errorCallback: function(msg) { win.appendError(msg) }
+                    // Not appendError: the reply may still be on its way.
+                    function onFailed(msg) {
+                        var entry = { role: "tool", content: msg }
+                        conversationModel.append(entry)
+                        root.sessionModel.push(entry)
+                    }
+                }
+
+                // "I didn't hear anything", for a moment, in the empty input field.
+                Timer { id: micHint; interval: 3000 }
+
+                function micClicked() {
+                    if (speech.recording) speech.stop()
+                    // Silent for the rest of this reply too, which may still be streaming in.
+                    else if (speech.speaking) { root.voiceTurn = false; speech.hush() }
+                    else if (!win.loading) speech.start()
                 }
 
                 function approveCommand() { tools.approveCurrent() }
@@ -249,6 +333,7 @@ Scope {
 
                 function finalizeStreamWithToolCalls(calls, providerFormat) {
                     win.loading = false
+                    if (root.voiceTurn) speech.finish()
                     var finalContent = win.streamBuffer
                     if (win.streamingIndex === -1 && finalContent !== "") {
                         conversationModel.append({ role: "assistant", content: finalContent })
@@ -338,6 +423,7 @@ Scope {
 
                 function abortActiveStream() {
                     win.streamAborted = true
+                    speech.hush()
                     if (win.activeXhr) {
                         try { win.activeXhr.abort() } catch(e) {}
                         win.activeXhr = null
@@ -362,6 +448,7 @@ Scope {
                 function appendStreamChunk(chunk) {
                     if (win.streamAborted) return
                     win.streamBuffer += chunk
+                    if (root.voiceTurn) speech.feed(chunk)
                     if (win.streamingIndex === -1) {
                         conversationModel.append({ role: "assistant", content: win.streamBuffer })
                         win.streamingIndex = conversationModel.count - 1
@@ -378,6 +465,7 @@ Scope {
                 function finalizeStream() {
                     if (win.streamAborted) return
                     win.loading = false
+                    if (root.voiceTurn) speech.finish()
                     var finalContent = win.streamBuffer
                     if (win.streamingIndex === -1 && finalContent !== "") {
                         conversationModel.append({ role: "assistant", content: finalContent })
@@ -856,7 +944,10 @@ Scope {
                                 TextArea {
                                     id: inputArea
                                     width:               inputScroll.width
-                                    placeholderText:     win.loading ? I18n.tr("Thinking…") : (speech.recording ? I18n.tr("Écoute…") : I18n.tr("Ask AI… (/ pour les commandes)"))
+                                    placeholderText:     win.loading ? I18n.tr("Thinking…") : speech.recording ? I18n.tr("Écoute…")
+                                                       : speech.transcribing ? I18n.tr("Transcription…")
+                                                       : micHint.running ? I18n.tr("Je n'ai rien entendu")
+                                                       : I18n.tr("Ask AI… (/ pour les commandes)")
                                     placeholderTextColor: "#555"
                                     color: Theme.ink(parent, false)
                                     background:          null
@@ -935,6 +1026,7 @@ Scope {
                                     width: 26; height: 26; radius: 13
                                     color: speech.recording ? Qt.rgba(0.9, 0.2, 0.2, 0.55)
                                          : speech.transcribing ? Qt.rgba(1,1,1, 0.14)
+                                         : speech.speaking ? Qt.rgba(0.95, 0.55, 0.1, micMa.containsMouse ? 0.75 : 0.55)
                                          : Qt.rgba(1,1,1, micMa.containsMouse ? 0.14 : 0.07)
                                     Behavior on color { ColorAnimation { duration: 100 } }
                                     SequentialAnimation on scale {
@@ -947,13 +1039,20 @@ Scope {
                                         anchors.centerIn: parent
                                         width: 16
                                         height: 16
-                                        visible: !speech.transcribing
+                                        visible: !speech.transcribing && !speech.speaking
                                         preferredRendererType: Shape.CurveRenderer
                                         ShapePath {
                                             fillColor: speech.recording ? "#FFFFFF" : "#888888"
                                             strokeWidth: -1
                                             PathSvg { path: "M8,0.5 C9.66,0.5 11,1.84 11,3.5 L11,7.5 C11,9.16 9.66,10.5 8,10.5 C6.34,10.5 5,9.16 5,7.5 L5,3.5 C5,1.84 6.34,0.5 8,0.5 Z M3,7 L4,7 C4,9.76 6.24,12 9,11.9 C11.6,11.8 13,9.5 13,7 L14,7 C14,10.14 11.64,12.73 8.6,13.08 L8.6,15 L11,15 L11,16 L5,16 L5,15 L7.4,15 L7.4,13.08 C4.36,12.72 2,10.08 2,7 L3,7 Z" }
                                         }
+                                    }
+                                    // Speaking: a click stops her.
+                                    Rectangle {
+                                        anchors.centerIn: parent
+                                        visible: speech.speaking && !speech.transcribing
+                                        width: 9; height: 9; radius: 2
+                                        color: "#FFFFFF"
                                     }
                                     Text {
                                         anchors.centerIn: parent
@@ -969,7 +1068,7 @@ Scope {
                                         hoverEnabled: true
                                         cursorShape: Qt.PointingHandCursor
                                         enabled: !speech.transcribing
-                                        onClicked: speech.recording ? speech.stop() : speech.start()
+                                        onClicked: win.micClicked()
                                     }
                                 }
                             }
@@ -1153,12 +1252,15 @@ Scope {
 
                 ListModel { id: conversationModel }
 
-                function sendMessage(txt) {
-                    if (AiCommands.isSlashCommand(txt)) {
+                function sendMessage(txt, spoken) {
+                    if (!spoken && AiCommands.isSlashCommand(txt)) {
                         win.handleSlashCommand(txt)
                         return
                     }
 
+                    speech.hush()
+                    if (spoken) root.pickInsultStyle()
+                    root.voiceTurn = spoken === true
                     win.loading = true
                     var entry = { role: "user", content: txt }
                     conversationModel.append(entry)

@@ -242,6 +242,7 @@ ShellRoot {
     AiWindow {
         opened: appRoot.aiOpened
         onClosing: appRoot.aiOpened = false
+        onOpenRequested: appRoot.aiOpened = true
     }
     NotifCenter {
         opened:      appRoot.notifCenterOpened

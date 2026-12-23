@@ -3,221 +3,109 @@ import Quickshell
 import Quickshell.Io
 import qs.services
 
-Item {
+// Voice for the AI panel: listens, and reads replies out as GLaDOS. The work is done by
+// tools/ai-voice/voice.py, started on the first use (its models are slow to load) and
+// kept while it is being used. Set it up with tools/ai-voice/setup.sh.
+Scope {
     id: root
 
-    function trf(key) {
-        var t = I18n.tr(key)
-        for (var i = 1; i < arguments.length; i++) t = t.split("%" + i).join(String(arguments[i]))
-        return t
-    }
+    signal heard(string text)
+    signal failed(string msg)
 
-    property var resultCallback: null
-    property var errorCallback: null
     property bool recording: false
     property bool transcribing: false
+    property bool speaking: false
 
-    property string _tmpWav: "/tmp/qs-ai-stt-" + Date.now() + ".wav"
-    property string _binCache: ""
-    property string _modelPath: ""
-    property string _pendingBin: ""
+    readonly property string _script: Quickshell.shellDir + "/tools/ai-voice/voice.py"
+    property var    _waiting: []
+    property bool   _up: false
+    property bool   _wanted: false   // a recording that has not produced a result yet
 
     function start() {
         if (root.recording || root.transcribing) return
-        root._tmpWav = "/tmp/qs-ai-stt-" + Date.now() + ".wav"
-        recProc.command = ["pw-record", "--rate", "16000", "--channels", "1", "--format", "s16", root._tmpWav]
-        recProc._stderrText = ""
-        recProc.running = true
+        root._wanted = true
         root.recording = true
+        root._send({ cmd: "listen" })
     }
+    // Don't wait for the silence: use what was said so far.
+    function stop() { if (root.recording) root._send({ cmd: "done" }) }
 
-    function stop() {
-        if (!root.recording) return
-        recProc.running = false
-        root.recording = false
-    }
+    // The reply, piece by piece as it arrives, then finish().
+    function feed(text) { root._send({ cmd: "feed", text: text }) }
+    function finish()   { if (voiceProc.running) root._send({ cmd: "finish" }) }
+    function hush()     { if (voiceProc.running) root._send({ cmd: "hush" }) }
 
-    function _fail(msg) {
+    // The panel closed: stop listening and speaking.
+    function cancel() {
+        root._wanted = false
         root.recording = false
         root.transcribing = false
-        globalTimer.stop()
-        recProc.running = false
-        whisperProc.running = false
-        if (root.errorCallback) root.errorCallback(msg)
+        if (voiceProc.running) root._send({ cmd: "cancel" })
     }
 
-    Timer {
-        id: globalTimer
-        interval: 25000
-        repeat: false
-        onTriggered: {
-            root._fail(I18n.tr("Timeout : aucune étape n'a abouti en 25s (micro, whisper-cli, ou modèle). Vérifie manuellement en CLI : pw-record test.wav puis whisper-cli -m <modele> -f test.wav"))
+    function _send(msg) {
+        if (root._up) { voiceProc.write(JSON.stringify(msg) + "\n"); return }
+        root._waiting.push(msg)
+        if (!voiceProc.running) {
+            voiceProc.stdinEnabled = true
+            voiceProc.running = true
+        }
+    }
+
+    function _explain(code) {
+        if (code === "mic")           return I18n.tr("Micro inaccessible. Vérifie qu'il est branché et choisi comme entrée dans les réglages du son.")
+        if (code === "stt")           return I18n.tr("La reconnaissance vocale n'a pas démarré. Relance tools/ai-voice/setup.sh.")
+        if (code === "voice-missing") return I18n.tr("Voix de GLaDOS introuvable (/data/glados-tts) : la réponse reste écrite.")
+        return I18n.tr("La voix de GLaDOS n'a pas démarré : la réponse reste écrite.")
+    }
+
+    function _onEvent(line) {
+        var o
+        try { o = JSON.parse(line) } catch(e) { return }
+        if (o.ev === "state") {
+            root.recording    = root._wanted && o.state === "listening"
+            root.transcribing = root._wanted && o.state === "transcribing"
+        } else if (o.ev === "heard") {
+            if (!root._wanted) return
+            root._wanted = false
+            root.heard(o.text)
+        } else if (o.ev === "speaking") {
+            root.speaking = o.on
+        } else if (o.ev === "error") {
+            if (o.code === "mic" || o.code === "stt") {
+                if (!root._wanted) return
+                root._wanted = false
+            }
+            root.failed(root._explain(o.code))
         }
     }
 
     Process {
-        id: recProc
-        property string _stderrText: ""
-        command: []
-        running: false
-        stderr: StdioCollector {
-            onStreamFinished: { recProc._stderrText = text }
+        id: voiceProc
+        stdinEnabled: true
+        command: ["sh", "-c",
+            'py="${XDG_DATA_HOME:-$HOME/.local/share}/lickintosh/voice/venv/bin/python"; [ -x "$py" ] || exit 127; '
+            + 'exec "$py" -W ignore "$@"',
+            "voice", root._script, "--model", AiConfig.whisperModel, "--lang", AiConfig.whisperLang]
+        stdout: SplitParser { onRead: function(data) { root._onEvent(data) } }
+        onStarted: {
+            root._up = true
+            var list = root._waiting
+            root._waiting = []
+            for (var i = 0; i < list.length; i++) voiceProc.write(JSON.stringify(list[i]) + "\n")
         }
         onExited: function(exitCode) {
-            if (root._tmpWav === "") return
-            if (exitCode !== 0) {
-                var detail = recProc._stderrText.trim()
-                root._fail(root.trf("pw-record a échoué (code %1)", exitCode) + (detail !== "" ? " : " + detail.substring(0, 200) : " — " + I18n.tr("vérifie que PipeWire tourne et que pw-record est installé")) + ".")
-                return
-            }
-            checkWavProc.command = ["sh", "-c", "test -s '" + root._tmpWav + "' && echo ok || echo empty"]
-            checkWavProc.running = true
+            var interrupted = root._wanted
+            root._up = false
+            root._waiting = []
+            root._wanted = false
+            root.recording = false
+            root.transcribing = false
+            root.speaking = false
+            if (exitCode === 127)
+                root.failed(I18n.tr("La voix n'est pas installée sur cet ordinateur. Lance une fois : ~/.config/quickshell/lickintosh/tools/ai-voice/setup.sh"))
+            else if (interrupted)
+                root.failed(root._explain("stt"))
         }
-    }
-
-    Process {
-        id: checkWavProc
-        command: []
-        running: false
-        stdout: StdioCollector {
-            onStreamFinished: {
-                if (text.trim() !== "ok") {
-                    root._fail(I18n.tr("Aucun son enregistré (fichier vide). Vérifie que ton micro est bien détecté : pw-record --list-targets"))
-                    return
-                }
-                root._transcribe()
-            }
-        }
-    }
-
-    function _transcribe() {
-        root.transcribing = true
-        globalTimer.restart()
-        if (root._binCache === "") {
-            detectProc.running = true
-        } else {
-            _runWhisper(root._binCache)
-        }
-    }
-
-    Process {
-        id: detectProc
-        command: ["sh", "-c", "command -v whisper-cli || command -v whisper-cpp || command -v main || true"]
-        running: false
-        stdout: StdioCollector {
-            onStreamFinished: {
-                var bin = text.trim().split("\n")[0]
-                if (bin === "") {
-                    root._fail(I18n.tr("whisper-cpp introuvable dans le PATH. Vérifie ton installation Nix (environment.systemPackages)."))
-                    return
-                }
-                root._binCache = bin
-                root._runWhisper(bin)
-            }
-        }
-    }
-
-    function _findModel() {
-        var name = AiConfig.whisperModel
-        return "for p in " +
-            "\"$HOME/.cache/whisper/ggml-" + name + ".bin\" " +
-            "\"$HOME/.cache/whisper.cpp/ggml-" + name + ".bin\" " +
-            "\"$XDG_DATA_HOME/whisper.cpp/ggml-" + name + ".bin\" " +
-            "\"$HOME/.local/share/whisper.cpp/ggml-" + name + ".bin\" " +
-            "\"$HOME/.local/share/whisper/ggml-" + name + ".bin\" " +
-            "/run/current-system/sw/share/whisper.cpp/ggml-" + name + ".bin " +
-            "/run/current-system/sw/share/whisper-cpp/ggml-" + name + ".bin " +
-            "$(find /nix/store -maxdepth 2 -iname 'whisper*' -type d 2>/dev/null | head -5 | while read d; do find \"$d\" -iname 'ggml-" + name + "*.bin' 2>/dev/null; done) " +
-            "$(find /nix/store -maxdepth 3 -iname 'ggml-" + name + "*.bin' 2>/dev/null | head -1) " +
-            "; do [ -f \"$p\" ] && echo \"$p\" && exit 0; done; echo ''"
-    }
-
-    Process {
-        id: findModelProc
-        command: []
-        running: false
-        stdout: StdioCollector {
-            onStreamFinished: {
-                var p = text.trim()
-                if (p === "") {
-                    root._fail(root.trf("Modèle whisper introuvable (nom attendu : ggml-%1.bin). Télécharge-le avec : mkdir -p ~/.local/share/whisper.cpp && curl -L -o ~/.local/share/whisper.cpp/ggml-%1.bin https://huggingface.co/ggerganov/whisper.cpp/resolve/main/ggml-%1.bin", AiConfig.whisperModel))
-                    return
-                }
-                root._modelPath = p
-                root._runWhisperWithModel(root._pendingBin, p)
-            }
-        }
-    }
-
-    function _runWhisper(bin) {
-        if (root._modelPath !== "") {
-            _runWhisperWithModel(bin, root._modelPath)
-            return
-        }
-        root._pendingBin = bin
-        findModelProc.command = ["sh", "-c", _findModel()]
-        findModelProc.running = true
-    }
-
-    function _runWhisperWithModel(bin, modelPath) {
-        whisperProc.command = [
-            bin,
-            "-m", modelPath,
-            "-f", root._tmpWav,
-            "-l", AiConfig.whisperLang,
-            "-nt",
-            "-otxt",
-            "-of", root._tmpWav.replace(".wav", "")
-        ]
-        whisperProc._stderrText = ""
-        whisperProc.running = true
-    }
-
-    Process {
-        id: whisperProc
-        property string _stderrText: ""
-        command: []
-        running: false
-        stdout: StdioCollector {}
-        stderr: StdioCollector {
-            onStreamFinished: { whisperProc._stderrText = text }
-        }
-        onExited: function(exitCode) {
-            if (!root.transcribing) return
-            if (exitCode !== 0) {
-                var detail = whisperProc._stderrText.trim()
-                root._fail(root.trf("whisper-cli a échoué (code %1)", exitCode) + (detail !== "" ? " : " + detail.substring(0, 200) : "") + ".")
-                return
-            }
-            readTxtProc.command = ["sh", "-c", "cat '" + root._tmpWav.replace(".wav", "") + ".txt' 2>/dev/null"]
-            readTxtProc.running = true
-        }
-    }
-
-    Process {
-        id: readTxtProc
-        command: []
-        running: false
-        stdout: StdioCollector {
-            onStreamFinished: {
-                globalTimer.stop()
-                root.transcribing = false
-                var txt = text.trim()
-                cleanupProc.command = ["sh", "-c", "rm -f '" + root._tmpWav + "' '" + root._tmpWav.replace(".wav", ".txt") + "'"]
-                cleanupProc.running = true
-                var meaningful = txt.replace(/[.\u2026\s]/g, "")
-                if (txt === "" || meaningful === "") {
-                    if (root.errorCallback) root.errorCallback(root.trf("Aucune parole claire détectée (parle plus fort/près du micro, ou le modèle '%1' est peut-être trop léger pour ce cas).", AiConfig.whisperModel))
-                } else {
-                    if (root.resultCallback) root.resultCallback(txt)
-                }
-            }
-        }
-    }
-
-    Process {
-        id: cleanupProc
-        command: []
-        running: false
     }
 }

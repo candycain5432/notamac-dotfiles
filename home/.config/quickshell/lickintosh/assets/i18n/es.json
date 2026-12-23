@@ -1289,5 +1289,13 @@
  "Gio": "GB",
  "Mio": "MB",
  "Tous les processus": "Todos los procesos",
- "CPU": "CPU"
+ "CPU": "CPU",
+ "Transcription…": "Transcribiendo…",
+ "Je n'ai rien entendu": "No he oído nada",
+ "Micro inaccessible. Vérifie qu'il est branché et choisi comme entrée dans les réglages du son.": "No se puede acceder al micrófono. Comprueba que esté conectado y elegido como entrada en los ajustes de sonido.",
+ "La reconnaissance vocale n'a pas démarré. Relance tools/ai-voice/setup.sh.": "El reconocimiento de voz no arrancó. Vuelve a ejecutar tools/ai-voice/setup.sh.",
+ "Voix de GLaDOS introuvable (/data/glados-tts) : la réponse reste écrite.": "No se encontró la voz de GLaDOS (/data/glados-tts): la respuesta queda por escrito.",
+ "La voix de GLaDOS n'a pas démarré : la réponse reste écrite.": "La voz de GLaDOS no arrancó: la respuesta queda por escrito.",
+ "La voix n'est pas installée sur cet ordinateur. Lance une fois : ~/.config/quickshell/lickintosh/tools/ai-voice/setup.sh": "La voz no está instalada en este ordenador. Ejecuta una vez: ~/.config/quickshell/lickintosh/tools/ai-voice/setup.sh",
+ "Appuie sur Super+G ou clique sur le micro du panneau, et parle : la réponse est lue par GLaDOS. Ta voix reste sur cet ordinateur ; seule la question écrite part vers l'IA. À installer une fois : tools/ai-voice/setup.sh": "Pulsa Super+G o haz clic en el micrófono del panel, y habla: GLaDOS lee la respuesta. Tu voz no sale de este ordenador; solo la pregunta escrita va a la IA. Se instala una vez con tools/ai-voice/setup.sh"
 }

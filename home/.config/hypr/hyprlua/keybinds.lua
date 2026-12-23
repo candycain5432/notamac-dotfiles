@@ -234,6 +234,9 @@ hl.bind(mainMod .. " + CTRL + R",  hl.dsp.exec_cmd("qs -c lickintosh kill; sleep
 
 hl.bind(mainMod .. " + Space",     hl.dsp.global("quickshell:spotlight"))
 hl.bind("XF86Search",            hl.dsp.global("quickshell:spotlight"))  -- Touch Bar search button
+-- talk to GLaDOS: opens the AI panel already listening; press again to send
+-- right away, or to stop her while she talks
+hl.bind(mainMod .. " + G",         hl.dsp.global("quickshell:ai-voice"))
 hl.bind(mainMod .. " + comma",     hl.dsp.exec_cmd("quickshell -p ~/.config/quickshell/lickintosh/settings.qml"))
 -- colour picker (was SUPER + SHIFT + C, which is the scratchpad now)
 hl.bind(mainMod .. " + SHIFT + P", hl.dsp.exec_cmd("hyprpicker -a"))
