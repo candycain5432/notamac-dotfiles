@@ -71,7 +71,7 @@ ColumnLayout {
             width:  Math.max(20, _cnt.implicitWidth + 12)
             height: 18
             radius: 9
-            color:  Qt.rgba(1, 1, 1, 0.18)
+            color:  Theme.tint(0.18)
 
             Text {
                 id: _cnt
@@ -99,67 +99,76 @@ ColumnLayout {
         spacing: 4
         visible: root.expanded
 
-        RowLayout {
+        BoxGlass {
             Layout.fillWidth: true
-            Layout.leftMargin: 2
-            Layout.rightMargin: 2
+            Layout.preferredHeight: 34
+            radius: 17
+            color:  Qt.rgba(0.0, 0.0, 0.0, 0.55)
+            light:  Qt.rgba(1, 1, 1, 0.14)
+            rimStrength: 1.0
 
-            Text {
-                Layout.fillWidth: true
-                text: root.appName
-                font.pixelSize: 13
-                font.weight: Font.Bold
-                font.family: "SF Pro Text"
-                color: Theme.ink(parent, false)
-                renderType: Text.NativeRendering
-            }
-
-            Rectangle {
-                width:  _lessLabel.implicitWidth + 16
-                height: 22
-                radius: 11
-                color:  _lessMa.containsMouse ? Qt.rgba(1, 1, 1, 0.20) : Qt.rgba(1, 1, 1, 0.12)
+            RowLayout {
+                anchors.fill: parent
+                anchors.leftMargin: 14
+                anchors.rightMargin: 8
 
                 Text {
-                    id: _lessLabel
-                    anchors.centerIn: parent
-                    text: I18n.tr("Show less")
-                    font.pixelSize: 11
-                    font.family: "SF Pro Text"
-                    color: Theme.ink(parent, false)
-                    renderType: Text.NativeRendering
-                }
-
-                MouseArea {
-                    id: _lessMa
-                    anchors.fill: parent
-                    hoverEnabled: true
-                    cursorShape: Qt.PointingHandCursor
-                    onClicked: { root.expanded = false; root.maxVisible = 3 }
-                }
-            }
-
-            Rectangle {
-                width:  18
-                height: 18
-                radius: 9
-                color:  _closeMa.containsMouse ? Qt.rgba(1, 1, 1, 0.20) : Qt.rgba(1, 1, 1, 0.12)
-
-                Text {
-                    anchors.centerIn: parent
-                    text: "×"
+                    Layout.fillWidth: true
+                    text: root.appName
                     font.pixelSize: 13
+                    font.weight: Font.Bold
                     font.family: "SF Pro Text"
                     color: Theme.ink(parent, false)
                     renderType: Text.NativeRendering
                 }
 
-                MouseArea {
-                    id: _closeMa
-                    anchors.fill: parent
-                    hoverEnabled: true
-                    cursorShape: Qt.PointingHandCursor
-                    onClicked: NotifService.dismissGroup(root.items)
+                Rectangle {
+                    width:  _lessLabel.implicitWidth + 16
+                    height: 22
+                    radius: 11
+                    color:  _lessMa.containsMouse ? Theme.tint(0.2) : Theme.tint(0.12)
+
+                    Text {
+                        id: _lessLabel
+                        anchors.centerIn: parent
+                        text: I18n.tr("Show less")
+                        font.pixelSize: 11
+                        font.family: "SF Pro Text"
+                        color: Theme.ink(parent, false)
+                        renderType: Text.NativeRendering
+                    }
+
+                    MouseArea {
+                        id: _lessMa
+                        anchors.fill: parent
+                        hoverEnabled: true
+                        cursorShape: Qt.PointingHandCursor
+                        onClicked: { root.expanded = false; root.maxVisible = 3 }
+                    }
+                }
+
+                Rectangle {
+                    width:  18
+                    height: 18
+                    radius: 9
+                    color:  _closeMa.containsMouse ? Theme.tint(0.2) : Theme.tint(0.12)
+
+                    Text {
+                        anchors.centerIn: parent
+                        text: "×"
+                        font.pixelSize: 13
+                        font.family: "SF Pro Text"
+                        color: Theme.ink(parent, false)
+                        renderType: Text.NativeRendering
+                    }
+
+                    MouseArea {
+                        id: _closeMa
+                        anchors.fill: parent
+                        hoverEnabled: true
+                        cursorShape: Qt.PointingHandCursor
+                        onClicked: NotifService.dismissGroup(root.items)
+                    }
                 }
             }
         }
@@ -185,11 +194,12 @@ ColumnLayout {
             }
         }
 
-        Rectangle {
+        BoxGlass {
             Layout.fillWidth: true
             Layout.preferredHeight: 32
-            radius: 10
-            color: _moreMa.containsMouse ? Qt.rgba(1, 1, 1, 0.12) : Qt.rgba(1, 1, 1, 0.07)
+            radius: 16
+            color:  Qt.rgba(0.0, 0.0, 0.0, 0.55)
+            light:  Qt.rgba(1, 1, 1, _moreMa.containsMouse ? 0.30 : 0.14)
             visible: root.items.length > root.maxVisible
 
             Text {
@@ -197,7 +207,7 @@ ColumnLayout {
                 text: (root.items.length - root.maxVisible) + " more notification" + (root.items.length - root.maxVisible > 1 ? "s" : "")
                 font.pixelSize: 11
                 font.family: "SF Pro Text"
-                color: Qt.rgba(1, 1, 1, 0.60)
+                color: Theme.soft(0.6)
                 renderType: Text.NativeRendering
             }
 

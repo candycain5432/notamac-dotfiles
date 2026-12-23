@@ -158,59 +158,72 @@ Scope {
                                     }
                                 }
 
-                                RowLayout {
+                                BoxGlass {
                                     Layout.fillWidth: true
-                                    Layout.topMargin:   8
-                                    Layout.leftMargin:  2
-                                    Layout.rightMargin: 2
+                                    Layout.topMargin: 8
+                                    Layout.preferredHeight: 34
+                                    radius: 17
+                                    color:  Qt.rgba(0.0, 0.0, 0.0, 0.55)
+                                    light:  Qt.rgba(1, 1, 1, 0.14)
+                                    rimStrength: 1.0
 
-                                    Text {
-                                        Layout.fillWidth: true
-                                        text: I18n.tr("Notification Center")
-                                        font.pixelSize: 13
-                                        font.weight: Font.Bold
-                                        font.family: "SF Pro Text"
-                                        color: Theme.ink(parent, false)
-                                        renderType: Text.NativeRendering
-                                    }
-
-                                    Rectangle {
-                                        width:  20
-                                        height: 20
-                                        radius: 10
-                                        color:  Qt.rgba(1, 1, 1, 0.18)
-                                        visible: NotifService.trackedCount > 0
+                                    RowLayout {
+                                        anchors.fill: parent
+                                        anchors.leftMargin: 14
+                                        anchors.rightMargin: 8
 
                                         Text {
-                                            anchors.centerIn: parent
-                                            text: "×"
-                                            font.pixelSize: 15
+                                            Layout.fillWidth: true
+                                            text: I18n.tr("Notification Center")
+                                            font.pixelSize: 13
+                                            font.weight: Font.Bold
                                             font.family: "SF Pro Text"
                                             color: Theme.ink(parent, false)
                                             renderType: Text.NativeRendering
                                         }
 
-                                        MouseArea {
-                                            anchors.fill: parent
-                                            cursorShape: Qt.PointingHandCursor
-                                            onClicked: {
-                                                _clearAnim.start()
+                                        Rectangle {
+                                            width:  20
+                                            height: 20
+                                            radius: 10
+                                            color:  Theme.tint(0.18)
+                                            visible: NotifService.trackedCount > 0
+
+                                            Text {
+                                                anchors.centerIn: parent
+                                                text: "×"
+                                                font.pixelSize: 15
+                                                font.family: "SF Pro Text"
+                                                color: Theme.ink(parent, false)
+                                                renderType: Text.NativeRendering
+                                            }
+
+                                            MouseArea {
+                                                anchors.fill: parent
+                                                cursorShape: Qt.PointingHandCursor
+                                                onClicked: {
+                                                    _clearAnim.start()
+                                                }
                                             }
                                         }
                                     }
                                 }
 
-                                Item {
+                                BoxGlass {
                                     Layout.fillWidth: true
                                     Layout.preferredHeight: 36
                                     visible: NotifService.trackedCount === 0
+                                    radius: 16
+                                    color:  Qt.rgba(0.0, 0.0, 0.0, 0.55)
+                                    light:  Qt.rgba(1, 1, 1, 0.14)
+                                    rimStrength: 1.0
 
                                     Text {
                                         anchors.centerIn: parent
                                         text: I18n.tr("No Notifications")
                                         font.pixelSize: 12
                                         font.family: "SF Pro Text"
-                                        color: Qt.rgba(1, 1, 1, 0.40)
+                                        color: Theme.soft(0.4)
                                         renderType: Text.NativeRendering
                                     }
                                 }
@@ -268,12 +281,13 @@ Scope {
                                 Layout.fillWidth: true
                                 Layout.preferredHeight: 28
 
-                                Rectangle {
+                                BoxGlass {
                                     anchors.centerIn: parent
                                     width: _editLabel.implicitWidth + 28
                                     height: 26
                                     radius: 13
-                                    color: Qt.rgba(1, 1, 1, 0.18)
+                                    color: Qt.rgba(0.0, 0.0, 0.0, 0.55)
+                                    light: Qt.rgba(1, 1, 1, 0.14)
 
                                     Text {
                                         id: _editLabel

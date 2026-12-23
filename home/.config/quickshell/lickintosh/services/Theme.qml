@@ -453,6 +453,16 @@ Singleton {
         return root.isLight ? lightValue : legacy
     }
 
+    // Quieter text (a = its strength), readable on light and dark panels.
+    function soft(a) {
+        return root.isLight ? Qt.rgba(0, 0, 0, Math.max(a, 0.6)) : Qt.rgba(1, 1, 1, a)
+    }
+
+    // Translucent button, hover and separator fill, visible on light and dark panels.
+    function tint(a) {
+        return root.isLight ? Qt.rgba(0, 0, 0, a * 0.8) : Qt.rgba(1, 1, 1, a)
+    }
+
     function popup(legacy) {
         if (root.plainSurfaces) {
             return root.surfaceFor("spotlight")

@@ -112,7 +112,7 @@ PanelWindow {
             Text {
                 Layout.fillWidth: true
                 text: I18n.tr("À quelles heures utiliser ce fond d'écran ?")
-                color: "#FFFFFF"
+                color: Theme.pick(Theme.textPrimary, "#ffffff")
                 font.family: "SF Pro Text"
                 font.pixelSize: 15
                 font.weight: Font.DemiBold
@@ -137,7 +137,7 @@ PanelWindow {
                         Layout.preferredWidth: 56
                         Layout.preferredHeight: 28
                         radius: 14
-                        color: _chip.on ? Theme.accent : (_mouse.containsMouse ? Qt.rgba(1, 1, 1, 0.26) : Qt.rgba(1, 1, 1, 0.14))
+                        color: _chip.on ? Theme.accent : (_mouse.containsMouse ? Theme.tint(0.26) : Theme.tint(0.14))
                         border.width: 1
                         border.color: Qt.rgba(1, 1, 1, _chip.on ? 0.35 : 0.18)
                         Behavior on color { ColorAnimation { duration: 100 } }
@@ -145,7 +145,7 @@ PanelWindow {
                         Text {
                             anchors.centerIn: parent
                             text: ("0" + _chip.index).slice(-2) + ":00"
-                            color: _chip.on ? Theme.onAccent : "#FFFFFF"
+                            color: _chip.on ? Theme.onAccent : Theme.pick(Theme.textPrimary, "#ffffff")
                             font.family: "SF Pro Text"
                             font.pixelSize: 12
                         }
@@ -179,7 +179,7 @@ PanelWindow {
                     Text {
                         anchors.centerIn: parent
                         text: I18n.tr("Annuler")
-                        color: "#FFFFFF"
+                        color: Theme.pick(Theme.textPrimary, "#ffffff")
                         font.family: "SF Pro Text"
                         font.pixelSize: 13
                     }

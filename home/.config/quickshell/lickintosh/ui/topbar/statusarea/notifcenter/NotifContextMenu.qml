@@ -81,7 +81,7 @@ Item {
                 Layout.fillWidth: true
                 Layout.preferredHeight: 34
                 radius: 8
-                color:  _clearMa.containsMouse ? Qt.rgba(1, 1, 1, 0.10) : "transparent"
+                color:  _clearMa.containsMouse ? Theme.tint(0.1) : "transparent"
                 visible: root.isStack
 
                 Text {
@@ -120,7 +120,7 @@ Item {
                         Layout.fillWidth: true
                         Layout.preferredHeight: 34
                         radius: 8
-                        color:  _remindMa.containsMouse ? Qt.rgba(1, 1, 1, 0.10) : "transparent"
+                        color:  _remindMa.containsMouse ? Theme.tint(0.1) : "transparent"
 
                         Text {
                             anchors.left: parent.left
@@ -146,7 +146,7 @@ Item {
                         Layout.fillWidth: true
                         Layout.preferredHeight: 34
                         radius: 8
-                        color:  _optMa.containsMouse ? Qt.rgba(1, 1, 1, 0.10) : "transparent"
+                        color:  _optMa.containsMouse ? Theme.tint(0.1) : "transparent"
 
                         Text {
                             anchors.left: parent.left
@@ -194,7 +194,7 @@ Item {
                     Layout.fillWidth: true
                     Layout.preferredHeight: 6
                     radius: 3
-                    color: Qt.rgba(1, 1, 1, 0.18)
+                    color: Theme.tint(0.18)
 
                     Rectangle {
                         height: parent.height
@@ -222,7 +222,7 @@ Item {
                     Layout.fillWidth: true
                     Layout.preferredHeight: 30
                     radius: 8
-                    color:  _confirmMa.containsMouse ? Qt.rgba(1, 1, 1, 0.22) : Qt.rgba(1, 1, 1, 0.14)
+                    color:  _confirmMa.containsMouse ? Theme.tint(0.22) : Theme.tint(0.14)
 
                     Text {
                         anchors.centerIn: parent

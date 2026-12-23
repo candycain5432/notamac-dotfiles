@@ -44,6 +44,16 @@ Rectangle {
     anchors.right: parent.right
 
 
+    // The bar's text is always white: a soft shade keeps it readable on bright wallpapers.
+    Rectangle {
+        anchors.fill: parent
+        gradient: Gradient {
+            GradientStop { position: 0.0; color: Qt.rgba(0, 0, 0, 0.55) }
+            GradientStop { position: 0.7; color: Qt.rgba(0, 0, 0, 0.38) }
+            GradientStop { position: 1.0; color: "transparent" }
+        }
+    }
+
     readonly property real notchZoneLeft:  root.themeMargin + menuBarItem.width
     readonly property real notchZoneRight: root.width - root.themeMargin - statusAreaItem.width
 

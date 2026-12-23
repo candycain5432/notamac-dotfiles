@@ -129,7 +129,7 @@ Scope {
                         CFVI {
                             icon:             "bluetooth/bluetooth.svg"
                             size:             18
-                            color:            "#ccffffff"
+                            color:            Theme.soft(0.8)
                             Layout.alignment: Qt.AlignVCenter
                             visible:          !root._isAirpods
                         }
@@ -163,7 +163,7 @@ Scope {
                             CFText {
                                 text:                I18n.tr("Connecté")
                                 font.pixelSize:      11
-                                color:               Qt.rgba(1, 1, 1, 0.55)
+                                color:               Theme.soft(0.55)
                                 Layout.fillWidth:    true
                                 horizontalAlignment: Text.AlignHCenter
                             }
@@ -204,7 +204,7 @@ Scope {
 
                                     ctx.beginPath()
                                     ctx.arc(cx, cy, r, 0, Math.PI * 2)
-                                    ctx.strokeStyle = Qt.rgba(1, 1, 1, 0.18)
+                                    ctx.strokeStyle = Theme.tint(0.18)
                                     ctx.lineWidth   = lw
                                     ctx.stroke()
 
@@ -232,7 +232,7 @@ Scope {
                         CFText {
                             text:             "N/A"
                             font.pixelSize:   12
-                            color:            Qt.rgba(1, 1, 1, 0.4)
+                            color:            Theme.soft(0.4)
                             visible:          root.pct < 0
                             Layout.alignment: Qt.AlignVCenter
                         }

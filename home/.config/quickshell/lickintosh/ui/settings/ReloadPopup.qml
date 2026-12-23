@@ -110,7 +110,7 @@ Scope {
                             text: root.failed ? I18n.tr("Erreur de rechargement") : I18n.tr("Shell rechargé")
                             font.pixelSize: 13
                             font.weight: Font.Bold
-                            color: "#fff"
+                            color: Theme.pick(Theme.textPrimary, "#ffffff")
                         }
 
                         CFText {

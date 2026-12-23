@@ -1039,7 +1039,7 @@ Scope {
                             height:       28
                             radius:       8
                             color:        Theme.popup("#E8111111")
-                            border.color: "#55ffffff"
+                            border.color: Theme.tint(0.33)
                             border.width: 1
 
                             Text {
@@ -1061,7 +1061,7 @@ Scope {
                                 onPaint: {
                                     var ctx = getContext("2d")
                                     ctx.clearRect(0, 0, width, height)
-                                    ctx.fillStyle = "#E8111111"
+                                    ctx.fillStyle = Theme.popup("#E8111111")
                                     ctx.beginPath()
                                     ctx.moveTo(0, 0); ctx.lineTo(12, 0); ctx.lineTo(6, 7)
                                     ctx.closePath(); ctx.fill()
@@ -1112,7 +1112,7 @@ Scope {
                     height:       _ctxCol.implicitHeight + 12
                     radius:       10
                     color:        Theme.popup("#EE181818")
-                    border.color: "#33ffffff"
+                    border.color: Theme.tint(0.2)
                     border.width: 1
                     x: Math.max(4, Math.min(dockRoot.menuX - width / 2, parent.width - width - 4))
                     y: dockRoot.menuY - height - 45
@@ -1267,7 +1267,7 @@ Scope {
                     height:       _subCol.implicitHeight + 12
                     radius:       10
                     color:        Theme.popup("#EE181818")
-                    border.color: "#33ffffff"
+                    border.color: Theme.tint(0.2)
                     border.width: 1
                     x: {
                         var rightX = _ctxMenu.x + _ctxMenu.width + 6
@@ -1378,7 +1378,7 @@ Scope {
             }
             elide:          Text.ElideRight
             text:           (menuItem.checked ? "✓  " : "") + menuItem.label
-            color:          menuItem.enabled ? (menuItem.destructive ? "#ff6b6b" : "#f2f2f2") : "#66ffffff"
+            color:          menuItem.enabled ? (menuItem.destructive ? Theme.pick("#D70015", "#ff6b6b") : Theme.pick(Theme.textPrimary, "#f2f2f2")) : Theme.pick(Theme.textSecondary, "#66ffffff")
             font.pixelSize: 13
             renderType:     Text.NativeRendering
         }
@@ -1418,7 +1418,7 @@ Scope {
                 verticalCenter: parent.verticalCenter
             }
             height: 1
-            color:  "#22ffffff"
+            color:  Theme.tint(0.13)
         }
     }
 

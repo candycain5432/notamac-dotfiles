@@ -105,7 +105,7 @@ Scope {
                             width: 13
                             height: 13
                             radius: 7
-                            color: Qt.rgba(1, 1, 1, 0.22)
+                            color: Theme.tint(0.22)
                             border.color: Qt.rgba(0,0,0,0.2)
                             border.width: 0.5
                         }
@@ -114,7 +114,7 @@ Scope {
                             width: 13
                             height: 13
                             radius: 7
-                            color: Qt.rgba(1, 1, 1, 0.22)
+                            color: Theme.tint(0.22)
                             border.color: Qt.rgba(0,0,0,0.2)
                             border.width: 0.5
                         }
@@ -125,7 +125,7 @@ Scope {
                         anchors.topMargin: 13
                         anchors.horizontalCenter: parent.horizontalCenter
                         text: I18n.tr("About This PC")
-                        color: Qt.rgba(1, 1, 1, 0.80)
+                        color: Theme.soft(0.8)
                         font.pixelSize: 13
                         font.weight: Font.Medium
                         renderType: Text.NativeRendering
@@ -165,7 +165,7 @@ Scope {
                         anchors.horizontalCenter: parent.horizontalCenter
                         width: root.winWidth - 40
                         height: 1
-                        color: Qt.rgba(1, 1, 1, 0.10)
+                        color: Theme.tint(0.1)
                     }
 
                     Column {
@@ -192,7 +192,7 @@ Scope {
                                     width: 80
                                     horizontalAlignment: Text.AlignRight
                                     text: modelData.k
-                                    color: Qt.rgba(1, 1, 1, 0.40)
+                                    color: Theme.soft(0.4)
                                     font.pixelSize: 12
                                     font.family: "SF Pro Display"
                                     renderType: Text.NativeRendering
@@ -221,9 +221,9 @@ Scope {
                         height: 28
                         radius: 14
                         color: _maMore.containsMouse
-                            ? Qt.rgba(1,1,1,0.18)
-                            : Qt.rgba(1,1,1,0.10)
-                        border.color: Qt.rgba(1,1,1,0.18)
+                            ? Theme.tint(0.18)
+                            : Theme.tint(0.10)
+                        border.color: Theme.tint(0.18)
                         border.width: 0.8
 
                         Text {

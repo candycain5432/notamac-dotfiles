@@ -86,7 +86,7 @@ Item {
         Rectangle {
             Layout.fillWidth: true
             height: 1
-            color: "#20ffffff"
+            color: Theme.tint(0.13)
         }
 
         ColumnLayout {
@@ -113,7 +113,7 @@ Item {
                         Layout.fillWidth: true
                         height: 40
                         radius: 8
-                        color: rowMouse.containsMouse ? "#14ffffff" : "transparent"
+                        color: rowMouse.containsMouse ? Theme.tint(0.08) : "transparent"
 
                         Behavior on color {
                             ColorAnimation { duration: 150 }
@@ -166,7 +166,7 @@ Item {
         Rectangle {
             Layout.fillWidth: true
             height: 1
-            color: "#20ffffff"
+            color: Theme.tint(0.13)
         }
 
         ColumnLayout {
@@ -203,7 +203,7 @@ Item {
                         Layout.fillWidth: true
                         height: 48
                         radius: 8
-                        color: usageMouse.containsMouse ? "#14ffffff" : "transparent"
+                        color: usageMouse.containsMouse ? Theme.tint(0.08) : "transparent"
 
                         Behavior on color {
                             ColorAnimation { duration: 150 }
@@ -219,7 +219,7 @@ Item {
                                 width: 28
                                 height: 28
                                 radius: 14
-                                color: "#20ffffff"
+                                color: Theme.tint(0.13)
                                 Layout.alignment: Qt.AlignVCenter
                                 clip: true
 
@@ -277,7 +277,7 @@ Item {
         Rectangle {
             Layout.fillWidth: true
             height: 1
-            color: "#20ffffff"
+            color: Theme.tint(0.13)
         }
 
         MouseArea {

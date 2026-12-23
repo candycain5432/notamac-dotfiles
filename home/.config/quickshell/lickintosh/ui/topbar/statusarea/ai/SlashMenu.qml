@@ -54,7 +54,7 @@ Item {
             Rectangle {
                 anchors.fill: parent
                 radius: 14
-                color: delegateRoot.index === root.selectedIndex ? Qt.rgba(1, 1, 1, 0.12) : "transparent"
+                color: delegateRoot.index === root.selectedIndex ? Theme.tint(0.12) : "transparent"
                 Behavior on color { ColorAnimation { duration: 80 } }
             }
 

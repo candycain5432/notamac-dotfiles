@@ -22,6 +22,9 @@ Rectangle {
 
     default property alias content: contentColumn.data
 
+    // This window is dark in every theme, so everything inside keeps light text.
+    readonly property bool themed: false
+
     color: "#0d0d0d"
     clip: true
 

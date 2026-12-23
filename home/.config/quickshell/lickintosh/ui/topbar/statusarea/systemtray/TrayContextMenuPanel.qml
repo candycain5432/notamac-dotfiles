@@ -76,7 +76,7 @@ Item {
         Rectangle {
             Layout.fillWidth: true
             height: 1
-            color: "#20ffffff"
+            color: Theme.tint(0.13)
             visible: root._menuStack.length > 0
         }
 
@@ -95,14 +95,14 @@ Item {
                     anchors.right: parent.right
                     anchors.verticalCenter: parent.verticalCenter
                     height: 1
-                    color: "#20ffffff"
+                    color: Theme.tint(0.13)
                 }
 
                 Rectangle {
                     visible: !entryRoot.modelData.isSeparator
                     anchors.fill: parent
                     radius: 6
-                    color: entryMouse.containsMouse && entryRoot.modelData.enabled ? "#14ffffff" : "transparent"
+                    color: entryMouse.containsMouse && entryRoot.modelData.enabled ? Theme.tint(0.08) : "transparent"
 
                     Behavior on color {
                         ColorAnimation { duration: 120 }

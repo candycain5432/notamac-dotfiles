@@ -139,7 +139,7 @@ Scope {
                             layer.enabled: true
                             layer.effect: MultiEffect {
                                 colorization: 1
-                                colorizationColor: "#FFFFFF"
+                                colorizationColor: Theme.pick(Theme.textPrimary, "#ffffff")
                             }
                         }
 
@@ -148,7 +148,7 @@ Scope {
                             horizontalAlignment: Text.AlignHCenter
                             wrapMode: Text.WordWrap
                             text: root.current ? root.current.title : ""
-                            color: "#FFFFFF"
+                            color: Theme.pick(Theme.textPrimary, "#ffffff")
                             font.family: "SF Pro Text"
                             font.pixelSize: 15
                             font.weight: Font.DemiBold
@@ -159,7 +159,7 @@ Scope {
                             horizontalAlignment: Text.AlignHCenter
                             wrapMode: Text.WordWrap
                             text: root.current ? root.current.detail + " " + root.remaining + " " + I18n.tr("secondes.") : ""
-                            color: Qt.rgba(1, 1, 1, 0.65)
+                            color: Theme.soft(0.65)
                             font.family: "SF Pro Text"
                             font.pixelSize: 12
                         }
@@ -182,7 +182,7 @@ Scope {
                                 Text {
                                     anchors.centerIn: parent
                                     text: I18n.tr("Annuler")
-                                    color: "#FFFFFF"
+                                    color: Theme.pick(Theme.textPrimary, "#ffffff")
                                     font.family: "SF Pro Text"
                                     font.pixelSize: 13
                                 }

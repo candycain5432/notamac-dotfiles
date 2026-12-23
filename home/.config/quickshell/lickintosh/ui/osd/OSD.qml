@@ -357,7 +357,7 @@ Scope {
                             anchors.right: parent.right
                             text:           root.livePercent + " %"
                             font.pixelSize: 12
-                            color: Qt.rgba(1, 1, 1, 0.65)
+                            color: Theme.soft(0.65)
                         }
 
                         Item {
@@ -374,7 +374,7 @@ Scope {
                                 anchors.verticalCenter: parent.verticalCenter
                                 icon:  root._currentIconL
                                 size:  14
-                                color: "#bbffffff"
+                                color: Theme.soft(0.73)
                             }
 
                             CFVI {
@@ -383,7 +383,7 @@ Scope {
                                 anchors.verticalCenter: parent.verticalCenter
                                 icon:  root._currentIconH
                                 size:  18
-                                color: "#ffffffff"
+                                color: Theme.pick(Theme.textPrimary, "#ffffff")
                             }
 
                             Item {
@@ -398,7 +398,7 @@ Scope {
                                 Rectangle {
                                     anchors.fill: parent
                                     radius:       3
-                                    color:        Qt.rgba(1, 1, 1, 0.20)
+                                    color:        Theme.tint(0.2)
                                 }
 
                                 property real shown: Math.max(0.0, Math.min(1.0, root.liveValue))
@@ -442,8 +442,8 @@ Scope {
                                         height:  3
                                         radius:  1.5
                                         color: (index + 1) <= Math.round(root.liveValue * root._currentSteps)
-                                               ? "#ffffffff"
-                                               : Qt.rgba(1, 1, 1, 0.28)
+                                               ? Theme.pick(Theme.textPrimary, "#ffffff")
+                                               : Theme.tint(0.28)
 
                                         Behavior on color {
                                             enabled: pill.armed

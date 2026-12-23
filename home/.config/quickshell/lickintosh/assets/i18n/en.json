@@ -1020,5 +1020,6 @@
  "Voix de GLaDOS introuvable (/data/glados-tts) : la réponse reste écrite.": "GLaDOS's voice wasn't found (/data/glados-tts), so the reply stays written.",
  "La voix de GLaDOS n'a pas démarré : la réponse reste écrite.": "GLaDOS's voice didn't start, so the reply stays written.",
  "La voix n'est pas installée sur cet ordinateur. Lance une fois : ~/.config/quickshell/lickintosh/tools/ai-voice/setup.sh": "Voice isn't set up on this computer. Run once: ~/.config/quickshell/lickintosh/tools/ai-voice/setup.sh",
- "Appuie sur Super+G ou clique sur le micro du panneau, et parle : la réponse est lue par GLaDOS. Ta voix reste sur cet ordinateur ; seule la question écrite part vers l'IA. À installer une fois : tools/ai-voice/setup.sh": "Press Super+G or click the panel's microphone, and talk: GLaDOS reads the reply aloud. Your voice stays on this computer; only the written question goes to the AI. Set up once with tools/ai-voice/setup.sh"
+ "Appuie sur Super+G ou clique sur le micro du panneau, et parle : la réponse est lue par GLaDOS. Ta voix reste sur cet ordinateur ; seule la question écrite part vers l'IA. À installer une fois : tools/ai-voice/setup.sh": "Press Super+G or click the panel's microphone, and talk: GLaDOS reads the reply aloud. Your voice stays on this computer; only the written question goes to the AI. Set up once with tools/ai-voice/setup.sh",
+  "en attente": "waiting"
 }

@@ -1,6 +1,7 @@
 import QtQuick
 import QtQuick.Layouts
 import QtQuick.VectorImage
+import QtQuick.Effects
 import Quickshell.Services.Pipewire
 import qs.components
 import qs.services
@@ -95,6 +96,8 @@ Item {
                     anchors.fill: parent
                     source: "../../../../assets/icons/volume/" + root.volumeIconName()
                     preferredRendererType: VectorImage.CurveRenderer
+                    layer.enabled: Theme.isLight
+                    layer.effect: MultiEffect { colorization: 1; colorizationColor: Theme.textPrimary }
                 }
 
                 MouseArea {
@@ -124,6 +127,8 @@ Item {
                     anchors.fill: parent
                     source: "../../../../assets/icons/volume/audio-volume-3.svg"
                     preferredRendererType: VectorImage.CurveRenderer
+                    layer.enabled: Theme.isLight
+                    layer.effect: MultiEffect { colorization: 1; colorizationColor: Theme.textPrimary }
                 }
             }
         }
@@ -131,7 +136,7 @@ Item {
         Rectangle {
             Layout.fillWidth: true
             height: 1
-            color: "#20ffffff"
+            color: Theme.tint(0.13)
         }
 
         ColumnLayout {
@@ -157,7 +162,7 @@ Item {
                         Layout.fillWidth: true
                         height: 40
                         radius: 8
-                        color: outputMouse.containsMouse ? "#14ffffff" : "transparent"
+                        color: outputMouse.containsMouse ? Theme.tint(0.08) : "transparent"
 
                         Behavior on color {
                             ColorAnimation { duration: 150 }
@@ -188,6 +193,8 @@ Item {
                                     height: 16
                                     source: "../../../../assets/icons/volume/audio-volume-3.svg"
                                     preferredRendererType: VectorImage.CurveRenderer
+                                    layer.enabled: Theme.isLight && !outputRow.isActive
+                                    layer.effect: MultiEffect { colorization: 1; colorizationColor: Theme.textPrimary }
                                 }
                             }
 
@@ -215,7 +222,7 @@ Item {
         Rectangle {
             Layout.fillWidth: true
             height: 1
-            color: "#20ffffff"
+            color: Theme.tint(0.13)
         }
 
         MouseArea {

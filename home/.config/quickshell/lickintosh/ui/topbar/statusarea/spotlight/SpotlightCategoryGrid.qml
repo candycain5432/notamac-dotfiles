@@ -52,7 +52,7 @@ Item {
         width:  pillLabel.implicitWidth + 20
         height: 28
         radius: 14
-        color:  pill.active ? "#40ffffff" : "#18ffffff"
+        color:  pill.active ? Theme.tint(0.25) : Theme.tint(0.09)
         Behavior on color { ColorAnimation { duration: 120 } }
         Text {
             id: pillLabel

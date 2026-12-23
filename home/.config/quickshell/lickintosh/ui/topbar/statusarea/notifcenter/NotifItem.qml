@@ -98,7 +98,7 @@ BoxGlass {
                 Rectangle {
                     anchors.fill: parent
                     radius: 10
-                    color:  Qt.rgba(1, 1, 1, 0.12)
+                    color:  Theme.tint(0.12)
                     visible: _notifIcon.resolvedSource === ""
                 }
 
@@ -134,10 +134,11 @@ BoxGlass {
 
                     Text {
                         Layout.alignment: Qt.AlignTop
+                        Layout.rightMargin: root.isStack ? 24 : 0
                         text:           root.receivedTime
                         font.pixelSize: 10
                         font.family:    "SF Pro Text"
-                        color:          Qt.rgba(1, 1, 1, 0.45)
+                        color:          Theme.soft(0.45)
                         renderType:     Text.NativeRendering
                     }
                 }
@@ -148,13 +149,13 @@ BoxGlass {
                     text:             root.notification ? root.notification.body : ""
                     font.pixelSize:   12
                     font.family:      "SF Pro Text"
-                    color:            Qt.rgba(1, 1, 1, 0.72)
+                    color:            Theme.soft(0.72)
                     wrapMode:         Text.Wrap
                     readOnly:         true
                     selectByMouse:    true
                     persistentSelection: true
                     renderType:       Text.NativeRendering
-                    selectionColor:   Qt.rgba(1, 1, 1, 0.30)
+                    selectionColor:   Theme.tint(0.30)
                     textFormat:       TextEdit.PlainText
                     cursorVisible:    false
                 }
@@ -171,7 +172,7 @@ BoxGlass {
                             Layout.preferredHeight: 26
                             Layout.preferredWidth:  _atxt.implicitWidth + 20
                             radius: 13
-                            color:  Qt.rgba(1, 1, 1, 0.14)
+                            color:  Theme.tint(0.14)
 
                             Text {
                                 id: _atxt
@@ -207,14 +208,14 @@ BoxGlass {
                     width:  15
                     height: 15
                     radius: 8
-                    color:  Qt.rgba(1, 1, 1, 0.12)
+                    color:  Theme.tint(0.12)
 
                     Text {
                         anchors.centerIn: parent
                         text:           "×"
                         font.pixelSize: 12
                         font.family:    "SF Pro Text"
-                        color:          Qt.rgba(1, 1, 1, 0.70)
+                        color:          Theme.soft(0.7)
                         renderType:     Text.NativeRendering
                     }
                 }
@@ -248,7 +249,7 @@ BoxGlass {
             Rectangle {
                 Layout.fillWidth: true
                 height: 1
-                color: Qt.rgba(1, 1, 1, 0.12)
+                color: Theme.tint(0.12)
             }
 
             RowLayout {
@@ -260,7 +261,7 @@ BoxGlass {
                     Layout.fillWidth: true
                     Layout.preferredHeight: 36
                     radius: 10
-                    color:  _leftMa.containsMouse ? Qt.rgba(1, 1, 1, 0.20) : Qt.rgba(1, 1, 1, 0.12)
+                    color:  _leftMa.containsMouse ? Theme.tint(0.2) : Theme.tint(0.12)
 
                     Text {
                         anchors.centerIn: parent
@@ -294,7 +295,7 @@ BoxGlass {
                     Layout.fillWidth: true
                     Layout.preferredHeight: 36
                     radius: 10
-                    color:  _rightMa.containsMouse ? Qt.rgba(1, 1, 1, 0.20) : Qt.rgba(1, 1, 1, 0.12)
+                    color:  _rightMa.containsMouse ? Theme.tint(0.2) : Theme.tint(0.12)
 
                     Text {
                         anchors.centerIn: parent
@@ -328,7 +329,7 @@ BoxGlass {
                     Layout.preferredWidth: 70
                     Layout.preferredHeight: 36
                     radius: 10
-                    color: Qt.rgba(1, 1, 1, 0.12)
+                    color: Theme.tint(0.12)
 
                     TextInput {
                         anchors.fill: parent
@@ -349,7 +350,7 @@ BoxGlass {
                     text: "minutes"
                     font.pixelSize: 12
                     font.family: "SF Pro Text"
-                    color: Qt.rgba(1, 1, 1, 0.55)
+                    color: Theme.soft(0.55)
                     renderType: Text.NativeRendering
                 }
 
@@ -359,7 +360,7 @@ BoxGlass {
                     Layout.preferredWidth: 90
                     Layout.preferredHeight: 36
                     radius: 10
-                    color: _confirmMa.containsMouse ? Qt.rgba(1, 1, 1, 0.26) : Qt.rgba(1, 1, 1, 0.18)
+                    color: _confirmMa.containsMouse ? Theme.tint(0.26) : Theme.tint(0.18)
 
                     Text {
                         anchors.centerIn: parent

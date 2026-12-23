@@ -1397,7 +1397,7 @@ Scope {
                                     width: badgeLabel.implicitWidth + 16
                                     height: 24
                                     radius: 12
-                                    color: "#22ffffff"
+                                    color: Theme.tint(0.13)
                                     Text {
                                         id: badgeLabel
                                         anchors.centerIn: parent
@@ -1583,7 +1583,7 @@ Scope {
                                             width: copyLabel.implicitWidth + 16
                                             height: 24
                                             radius: 12
-                                            color: "#22ffffff"
+                                            color: Theme.tint(0.13)
                                             Text {
                                                 id: copyLabel
                                                 anchors.centerIn: parent
@@ -1603,7 +1603,7 @@ Scope {
                                             width: closeLabel.implicitWidth + 16
                                             height: 24
                                             radius: 12
-                                            color: "#22ffffff"
+                                            color: Theme.tint(0.13)
                                             Text {
                                                 id: closeLabel
                                                 anchors.centerIn: parent

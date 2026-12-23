@@ -584,7 +584,7 @@ Scope {
 
                                 Text {
                                     text: win.loadingLabel !== "" ? win.loadingLabel : "…"
-                                    color: "#888"
+                                    color: Theme.soft(0.6)
                                     font.pixelSize: win.loadingLabel !== "" ? 13 : 18
                                     renderType: Text.NativeRendering
                                     anchors.verticalCenter: parent.verticalCenter
@@ -692,7 +692,7 @@ Scope {
                                         if (t === "edit")  return I18n.tr("Modifier le fichier")
                                         return t
                                     }
-                                    color: "#FFAA44"
+                                    color: Theme.pick("#8A4500", "#FFAA44")
                                     font.pixelSize: 11
                                     font.weight: Font.Medium
                                     renderType: Text.NativeRendering
@@ -702,8 +702,8 @@ Scope {
 
                                 Text {
                                     visible: win.pendingCount > 1
-                                    text: "+" + (win.pendingCount - 1) + " en attente"
-                                    color: "#CC8844"
+                                    text: "+" + (win.pendingCount - 1) + " " + I18n.tr("en attente")
+                                    color: Theme.pick("#8A4500", "#CC8844")
                                     font.pixelSize: 10
                                     renderType: Text.NativeRendering
                                 }
@@ -714,7 +714,7 @@ Scope {
                                 width: parent.width
                                 height: cmdText.implicitHeight + 12
                                 radius: 8
-                                color: Qt.rgba(0, 0, 0, 0.35)
+                                color: Theme.pick(Qt.rgba(0, 0, 0, 0.75), Qt.rgba(0, 0, 0, 0.35))
 
                                 Text {
                                     id: cmdText
@@ -735,7 +735,7 @@ Scope {
 
                                 Text {
                                     text: (win.pendingItem && win.pendingItem.path) ? win.pendingItem.path : ""
-                                    color: "#FFDD88"
+                                    color: Theme.pick("#6B3A00", "#FFDD88")
                                     font.pixelSize: 12
                                     font.family: "SF Mono"
                                     renderType: Text.NativeRendering
@@ -744,7 +744,7 @@ Scope {
                                     width: parent.width
                                     height: Math.min(writeText.implicitHeight + 12, 200)
                                     radius: 8
-                                    color: Qt.rgba(0, 0, 0, 0.35)
+                                    color: Theme.pick(Qt.rgba(0, 0, 0, 0.75), Qt.rgba(0, 0, 0, 0.35))
                                     clip: true
                                     Flickable {
                                         anchors.fill: parent
@@ -772,7 +772,7 @@ Scope {
 
                                 Text {
                                     text: (win.pendingItem && win.pendingItem.path) ? win.pendingItem.path : ""
-                                    color: "#FFDD88"
+                                    color: Theme.pick("#6B3A00", "#FFDD88")
                                     font.pixelSize: 12
                                     font.family: "SF Mono"
                                     renderType: Text.NativeRendering
@@ -784,7 +784,7 @@ Scope {
                                         width: confirmCol.width
                                         height: diffCol.implicitHeight + 12
                                         radius: 8
-                                        color: Qt.rgba(0, 0, 0, 0.35)
+                                        color: Theme.pick(Qt.rgba(0, 0, 0, 0.75), Qt.rgba(0, 0, 0, 0.35))
                                         Column {
                                             id: diffCol
                                             anchors { fill: parent; margins: 6 }
@@ -831,7 +831,7 @@ Scope {
                                     width: parent.width
                                     height: 28
                                     radius: 8
-                                    color: Qt.rgba(0, 0, 0, 0.35)
+                                    color: Theme.pick(Qt.rgba(0, 0, 0, 0.75), Qt.rgba(0, 0, 0, 0.35))
                                     border.width: pwField.activeFocus ? 1 : 0
                                     border.color: Qt.rgba(1.0, 0.67, 0.27, 0.7)
 
@@ -948,7 +948,7 @@ Scope {
                                                        : speech.transcribing ? I18n.tr("Transcription…")
                                                        : micHint.running ? I18n.tr("Je n'ai rien entendu")
                                                        : I18n.tr("Ask AI… (/ pour les commandes)")
-                                    placeholderTextColor: "#555"
+                                    placeholderTextColor: Theme.soft(0.5)
                                     color: Theme.ink(parent, false)
                                     background:          null
                                     font.pixelSize:      13
@@ -1042,7 +1042,7 @@ Scope {
                                         visible: !speech.transcribing && !speech.speaking
                                         preferredRendererType: Shape.CurveRenderer
                                         ShapePath {
-                                            fillColor: speech.recording ? "#FFFFFF" : "#888888"
+                                            fillColor: speech.recording ? "#FFFFFF" : Theme.soft(0.6)
                                             strokeWidth: -1
                                             PathSvg { path: "M8,0.5 C9.66,0.5 11,1.84 11,3.5 L11,7.5 C11,9.16 9.66,10.5 8,10.5 C6.34,10.5 5,9.16 5,7.5 L5,3.5 C5,1.84 6.34,0.5 8,0.5 Z M3,7 L4,7 C4,9.76 6.24,12 9,11.9 C11.6,11.8 13,9.5 13,7 L14,7 C14,10.14 11.64,12.73 8.6,13.08 L8.6,15 L11,15 L11,16 L5,16 L5,15 L7.4,15 L7.4,13.08 C4.36,12.72 2,10.08 2,7 L3,7 Z" }
                                         }
@@ -1058,7 +1058,7 @@ Scope {
                                         anchors.centerIn: parent
                                         visible: speech.transcribing
                                         text: "…"
-                                        color: "#888"
+                                        color: Theme.soft(0.6)
                                         font.pixelSize: 13
                                         renderType: Text.NativeRendering
                                     }
@@ -1089,7 +1089,7 @@ Scope {
                             lightDir: Qt.vector2d(0.0, -1.0)
                             rimStrength: 0.5
 
-                            Text { anchors.centerIn: parent; text: "Clear"; color: "#FFFFFF"; font.pixelSize: 12; renderType: Text.NativeRendering }
+                            Text { anchors.centerIn: parent; text: "Clear"; color: Theme.ink(parent, false); font.pixelSize: 12; renderType: Text.NativeRendering }
 
                             MouseArea {
                                 id: cMa
@@ -1115,7 +1115,7 @@ Scope {
                             lightDir: Qt.vector2d(0.0, -1.0)
                             rimStrength: 0.5
 
-                            Text { anchors.centerIn: parent; text: I18n.tr("Récents"); color: "#FFFFFF"; font.pixelSize: 12; renderType: Text.NativeRendering }
+                            Text { anchors.centerIn: parent; text: I18n.tr("Récents"); color: Theme.ink(parent, false); font.pixelSize: 12; renderType: Text.NativeRendering }
 
                             MouseArea {
                                 id: rMa
@@ -1191,7 +1191,7 @@ Scope {
                                                 }
                                                 Text {
                                                     text: new Date(modelData.updatedAt).toLocaleDateString() + " — " + modelData.messageCount + " messages"
-                                                    color: "#AAAAAA"
+                                                    color: Theme.soft(0.67)
                                                     font.pixelSize: 10
                                                     renderType: Text.NativeRendering
                                                 }

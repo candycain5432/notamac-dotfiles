@@ -80,7 +80,7 @@ Item {
         Rectangle {
             width:  parent.width - 40
             height: 1
-            color:  "#20ffffff"
+            color:  Theme.tint(0.13)
             anchors.horizontalCenter: parent.horizontalCenter
         }
 
@@ -103,7 +103,7 @@ Item {
                 contentItem: Rectangle {
                     implicitWidth: 4
                     radius: 2
-                    color: "#50ffffff"
+                    color: Theme.tint(0.31)
                     opacity: _btVbar.pressed ? 0.9 : (_btVbar.hovered ? 0.7 : 0.0)
                     Behavior on opacity { NumberAnimation { duration: ShellMotion.effects(0.75) } }
                 }
@@ -166,7 +166,7 @@ Item {
         Rectangle {
             width:   parent.width - 40
             height:  1
-            color:   "#10ffffff"
+            color:   Theme.tint(0.06)
             anchors.horizontalCenter: parent.horizontalCenter
             visible: root._btOn
         }
@@ -218,7 +218,7 @@ Item {
             anchors.fill:    parent
             anchors.margins: 4
             radius:          10
-            color:           _dr._hovered ? "#15ffffff" : "transparent"
+            color:           _dr._hovered ? Theme.tint(0.08) : "transparent"
         }
 
         RowLayout {
@@ -232,13 +232,13 @@ Item {
                 width:  32
                 height: 32
                 radius: 16
-                color:  _dr.modelData !== null && _dr.modelData.connected ? "#fff" : "#25ffffff"
+                color:  _dr.modelData !== null && _dr.modelData.connected ? "#fff" : Theme.tint(0.15)
 
                 CFVI {
                     anchors.centerIn: parent
                     icon:  _dr.modelData !== null ? BluetoothState.deviceIcon(_dr.modelData) : "bluetooth/bluetooth.svg"
                     size:  root.iconSize
-                    color: _dr.modelData !== null && _dr.modelData.connected ? Theme.accent : "#fff"
+                    color: _dr.modelData !== null && _dr.modelData.connected ? Theme.accent : Theme.pick(Theme.textPrimary, "#ffffff")
                 }
             }
 
@@ -314,7 +314,7 @@ Item {
         height: 32
         radius: 6
         property bool _hov: false
-        color: _ci._hov ? "#18ffffff" : "transparent"
+        color: _ci._hov ? Theme.tint(0.09) : "transparent"
 
         CFText {
             anchors.left: parent.left
@@ -323,7 +323,7 @@ Item {
             text: _ci.label
             font.pixelSize: 13
             font.weight: Font.Bold
-            color: _ci.destructive ? "#FF6B6B" : "#fff"
+            color: _ci.destructive ? Theme.pick("#D70015", "#FF6B6B") : Theme.pick(Theme.textPrimary, "#ffffff")
         }
 
         MouseArea {
@@ -357,7 +357,7 @@ Item {
             width: 170
             radius: 10
             color: Theme.popup("#e6202020")
-            border.color: "#20ffffff"
+            border.color: Theme.tint(0.13)
             border.width: 1
             implicitHeight: _ctxCol.implicitHeight + 8
             height: implicitHeight

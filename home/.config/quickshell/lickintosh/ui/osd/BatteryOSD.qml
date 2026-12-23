@@ -274,7 +274,7 @@ Scope {
                                 return "battery/battery-" + pad + (root._isCharging ? "-charging" : "") + ".svg"
                             }
                             size:             20
-                            color:            "#ccffffff"
+                            color:            Theme.soft(0.8)
                             Layout.alignment: Qt.AlignVCenter
                         }
 
@@ -296,7 +296,7 @@ Scope {
                             CFText {
                                 text:                I18n.tr("Batterie système")
                                 font.pixelSize:      11
-                                color:               Qt.rgba(1, 1, 1, 0.55)
+                                color:               Theme.soft(0.55)
                                 Layout.fillWidth:    true
                                 horizontalAlignment: Text.AlignHCenter
                             }
@@ -338,7 +338,7 @@ Scope {
 
                                     ctx.beginPath()
                                     ctx.arc(cx, cy, r, 0, Math.PI * 2)
-                                    ctx.strokeStyle = Qt.rgba(1, 1, 1, 0.18)
+                                    ctx.strokeStyle = Theme.tint(0.18)
                                     ctx.lineWidth   = lw
                                     ctx.stroke()
 

@@ -152,7 +152,7 @@ Scope {
                                     anchors.rightMargin: 10
                                     anchors.verticalCenter: parent.verticalCenter
                                     height: 1
-                                    color: Qt.rgba(1, 1, 1, 0.12)
+                                    color: Theme.tint(0.12)
                                 }
 
                                 Rectangle {
@@ -179,7 +179,7 @@ Scope {
                                         layer.enabled: true
                                         layer.effect: MultiEffect {
                                             colorization: 1
-                                            colorizationColor: menuRow.isDisabled ? Qt.rgba(1, 1, 1, 0.35) : "#FFFFFF"
+                                            colorizationColor: menuRow.isDisabled ? Theme.soft(0.35) : (rowMouse.containsMouse ? "#ffffff" : Theme.pick(Theme.textPrimary, "#ffffff"))
                                         }
                                     }
 
@@ -198,7 +198,7 @@ Scope {
                                               : (menuRow.modelData.chord ? ShortcutSymbols.formatChord(menuRow.modelData.chord) : ShortcutSymbols.format(menuRow.modelData.mods, menuRow.modelData.key))
                                         font.pixelSize: 12
                                         gray: true
-                                        color: (rowMouse.containsMouse && !menuRow.isDisabled) ? "#d0ffffff" : Theme.ink(menuRow, true)
+                                        color: (rowMouse.containsMouse && !menuRow.isDisabled) ? Theme.soft(0.82) : Theme.ink(menuRow, true)
                                     }
                                 }
 

@@ -891,8 +891,8 @@ Scope {
                         height: 16
                         property real value: 0
                         property real trackHeight: 4
-                        property color fillColor: "#fff"
-                        property color trackColor: Qt.rgba(1,1,1,0.25)
+                        property color fillColor: Theme.pick(Theme.textPrimary, "#ffffff")
+                        property color trackColor: Theme.tint(0.25)
                         signal moved(real value)
 
                         property bool _active: _fsArea.pressed
@@ -1019,13 +1019,13 @@ Scope {
                                             anchors.left: parent.left
                                             anchors.leftMargin: 11
                                             anchors.verticalCenter: parent.verticalCenter
-                                            color: root.wifiOn ? "#fff" : Qt.rgba(1,1,1,0.18)
+                                            color: root.wifiOn ? "#fff" : Theme.tint(0.18)
                                             CFVI {
                                                 anchors.centerIn: parent
                                                 width: 26
                                                 height: 26
                                                 icon: "wifi/nm-signal-100-symbolic.svg"
-                                                color: root.wifiOn ? Theme.accent : "#fff"
+                                                color: root.wifiOn ? Theme.accent : Theme.pick(Theme.textPrimary, "#ffffff")
                                             }
                                         }
                                         Column {
@@ -1161,13 +1161,13 @@ Scope {
                                     CFClippingRect {
                                         anchors.centerIn: parent
                                         width: 38; height: 38; radius: 19
-                                        color: btWidget.enabled ? "#fff" : Qt.rgba(1,1,1,0.18)
+                                        color: btWidget.enabled ? "#fff" : Theme.tint(0.18)
                                         Behavior on color { ColorAnimation { duration: ShellMotion.fade(); easing.type: Easing.BezierSpline; easing.bezierCurve: ShellMotion.effectsCurve } }
                                         CFVI {
                                             anchors.centerIn: parent
                                             width: 30; height: 30
                                             icon: "bluetooth/bluetooth.svg"
-                                            color: btWidget.enabled ? Theme.accent : "#fff"
+                                            color: btWidget.enabled ? Theme.accent : Theme.pick(Theme.textPrimary, "#ffffff")
                                             Behavior on color { ColorAnimation { duration: ShellMotion.fade(); easing.type: Easing.BezierSpline; easing.bezierCurve: ShellMotion.effectsCurve } }
                                         }
                                     }
@@ -1370,7 +1370,7 @@ Scope {
                                             width: parent.width
                                             height: width
                                             radius: 20
-                                            color: Qt.rgba(1,1,1,0.18)
+                                            color: Theme.tint(0.18)
 
                                             Image {
                                                 anchors.fill: parent
@@ -1532,7 +1532,7 @@ Scope {
                                                 width: pillRow.implicitWidth + 28
                                                 height: 30
                                                 radius: 15
-                                                color: Qt.rgba(1,1,1,0.10)
+                                                color: Theme.tint(0.1)
 
                                                 Row {
                                                     id: pillRow
@@ -1677,7 +1677,7 @@ Scope {
                                     width: 26
                                     height: 20
                                     icon: "screenshare.svg"
-                                    color: root.recording ? Theme.accent : "#fff"
+                                    color: root.recording ? Theme.accent : Theme.pick(Theme.textPrimary, "#ffffff")
                                 }
                                 MouseArea {
                                     anchors.fill: parent
@@ -1815,12 +1815,12 @@ Scope {
                                         anchors.leftMargin: 11
                                         anchors.verticalCenter: parent.verticalCenter
                                         width: 38; height: 38; radius: 19
-                                        color: Qt.rgba(1, 1, 1, 0.18)
+                                        color: Theme.tint(0.18)
                                         ThemeGlyph {
                                             anchors.centerIn: parent
                                             kind: Theme.isDark ? "dark" : (Theme.isLight ? "light" : "glass")
                                             size: 24
-                                            col: "#fff"
+                                            col: Theme.pick(Theme.textPrimary, "#ffffff")
                                         }
                                     }
 
@@ -1899,7 +1899,7 @@ Scope {
                                         anchors.fill: parent
                                         radius: 4
                                         color: "transparent"
-                                        border.color: "#fff"
+                                        border.color: Theme.pick(Theme.textPrimary, "#ffffff")
                                         border.width: 2
                                     }
                                     Rectangle {
@@ -1971,14 +1971,14 @@ Scope {
                                         anchors.fill: parent
                                         radius: height/2
                                         color: "transparent"
-                                        border.color: GameMode.enabled ? Theme.accent : "#fff"
+                                        border.color: GameMode.enabled ? Theme.accent : Theme.pick(Theme.textPrimary, "#ffffff")
                                         border.width: 2
                                     }
                                     Rectangle {
                                         width: 8
                                         height: 2
                                         radius: 1
-                                        color: GameMode.enabled ? Theme.accent : "#fff"
+                                        color: GameMode.enabled ? Theme.accent : Theme.pick(Theme.textPrimary, "#ffffff")
                                         anchors.left: parent.left
                                         anchors.leftMargin: 6
                                         anchors.verticalCenter: parent.verticalCenter
@@ -1987,7 +1987,7 @@ Scope {
                                         width: 2
                                         height: 8
                                         radius: 1
-                                        color: GameMode.enabled ? Theme.accent : "#fff"
+                                        color: GameMode.enabled ? Theme.accent : Theme.pick(Theme.textPrimary, "#ffffff")
                                         anchors.left: parent.left
                                         anchors.leftMargin: 9
                                         anchors.verticalCenter: parent.verticalCenter
@@ -1996,7 +1996,7 @@ Scope {
                                         width: 4
                                         height: 4
                                         radius: 2
-                                        color: GameMode.enabled ? Theme.accent : "#fff"
+                                        color: GameMode.enabled ? Theme.accent : Theme.pick(Theme.textPrimary, "#ffffff")
                                         anchors.right: parent.right
                                         anchors.rightMargin: 5
                                         anchors.top: parent.top
@@ -2006,7 +2006,7 @@ Scope {
                                         width: 4
                                         height: 4
                                         radius: 2
-                                        color: GameMode.enabled ? Theme.accent : "#fff"
+                                        color: GameMode.enabled ? Theme.accent : Theme.pick(Theme.textPrimary, "#ffffff")
                                         anchors.right: parent.right
                                         anchors.rightMargin: 10
                                         anchors.bottom: parent.bottom
@@ -2048,7 +2048,7 @@ Scope {
                                     anchors.centerIn: parent
                                     size: 26
                                     icon: "notch/coffee.svg"
-                                    color: KeepAwake.enabled ? Theme.accent : "#fff"
+                                    color: KeepAwake.enabled ? Theme.accent : Theme.pick(Theme.textPrimary, "#ffffff")
                                 }
                                 MouseArea {
                                     anchors.fill: parent
@@ -2084,7 +2084,7 @@ Scope {
                                     anchors.centerIn: parent
                                     size: 26
                                     icon: "notch/sunset.svg"
-                                    color: NightShift.enabled ? Theme.accent : "#fff"
+                                    color: NightShift.enabled ? Theme.accent : Theme.pick(Theme.textPrimary, "#ffffff")
                                 }
                                 MouseArea {
                                     anchors.fill: parent
@@ -2122,7 +2122,7 @@ Scope {
                                     width: 22
                                     height: 22
                                     icon: "notch/clock.svg"
-                                    color: (TimerState.running || TimerState.firing) ? Theme.accent : "#fff"
+                                    color: (TimerState.running || TimerState.firing) ? Theme.accent : Theme.pick(Theme.textPrimary, "#ffffff")
                                 }
                                 Rectangle {
                                     opacity: (!root.timerOpened && !root.timerClosing && (TimerState.running || TimerState.firing)) ? 1 : 0
@@ -2187,7 +2187,7 @@ Scope {
                                                     width: 44
                                                     height: 32
                                                     radius: 8
-                                                    color: _presetMouse.containsMouse ? "#28ffffff" : "#18ffffff"
+                                                    color: _presetMouse.containsMouse ? Theme.tint(0.16) : Theme.tint(0.09)
                                                     CFText {
                                                         anchors.centerIn: parent
                                                         text: _presetBtn.modelData + "m"
@@ -2215,7 +2215,7 @@ Scope {
                                                 width: 90
                                                 height: 32
                                                 radius: 8
-                                                color: _pauseMouse.containsMouse ? "#28ffffff" : "#18ffffff"
+                                                color: _pauseMouse.containsMouse ? Theme.tint(0.16) : Theme.tint(0.09)
                                                 CFText {
                                                     anchors.centerIn: parent
                                                     text: TimerState.running ? I18n.tr("Pause") : I18n.tr("Reprendre")
@@ -2273,7 +2273,7 @@ Scope {
                                     anchors.top: parent.top
                                     anchors.right: parent.right
                                     anchors.margins: 8
-                                    color: _timerCloseMouse.containsMouse ? "#28ffffff" : "#18ffffff"
+                                    color: _timerCloseMouse.containsMouse ? Theme.tint(0.16) : Theme.tint(0.09)
                                     CFVI {
                                         anchors.centerIn: parent
                                         width: 11
@@ -2320,7 +2320,7 @@ Scope {
                                     width: 22
                                     height: 22
                                     icon: "notch/bell.svg"
-                                    color: alarmWidget.enabled ? Theme.accent : "#fff"
+                                    color: alarmWidget.enabled ? Theme.accent : Theme.pick(Theme.textPrimary, "#ffffff")
                                 }
 
                                 Item {
@@ -2349,7 +2349,7 @@ Scope {
                                                 width: 26
                                                 height: 26
                                                 radius: 13
-                                                color: _addAlarmMouse.containsMouse ? "#28ffffff" : "#18ffffff"
+                                                color: _addAlarmMouse.containsMouse ? Theme.tint(0.16) : Theme.tint(0.09)
                                                 CFVI {
                                                     anchors.centerIn: parent
                                                     width: 12
@@ -2392,7 +2392,7 @@ Scope {
                                                             text: (_alarmRow.modelData.hour < 10 ? "0" : "") + _alarmRow.modelData.hour + ":" + (_alarmRow.modelData.minute < 10 ? "0" : "") + _alarmRow.modelData.minute
                                                             font.pixelSize: 16
                                                             font.weight: Font.Bold
-                                                            color: _alarmRow.modelData.enabled ? "#fff" : "#80ffffff"
+                                                            color: _alarmRow.modelData.enabled ? Theme.pick(Theme.textPrimary, "#ffffff") : Theme.soft(0.5)
                                                             Layout.fillWidth: true
                                                         }
 
@@ -2400,7 +2400,7 @@ Scope {
                                                             width: 40
                                                             height: 22
                                                             radius: 11
-                                                            color: _alarmRow.modelData.enabled ? "#34c759" : "#40ffffff"
+                                                            color: _alarmRow.modelData.enabled ? "#34c759" : Theme.tint(0.25)
                                                             Rectangle {
                                                                 width: 18
                                                                 height: 18
@@ -2469,7 +2469,7 @@ Scope {
                                     anchors.top: parent.top
                                     anchors.right: parent.right
                                     anchors.margins: 8
-                                    color: _alarmCloseMouse.containsMouse ? "#28ffffff" : "#18ffffff"
+                                    color: _alarmCloseMouse.containsMouse ? Theme.tint(0.16) : Theme.tint(0.09)
                                     CFVI {
                                         anchors.centerIn: parent
                                         width: 11
@@ -2516,7 +2516,7 @@ Scope {
                                     width: 22
                                     height: 22
                                     icon: "notch/watch.svg"
-                                    color: (StopwatchState.running || StopwatchState.accumulatedMs > 0) ? Theme.accent : "#fff"
+                                    color: (StopwatchState.running || StopwatchState.accumulatedMs > 0) ? Theme.accent : Theme.pick(Theme.textPrimary, "#ffffff")
                                 }
 
                                 Item {
@@ -2553,7 +2553,7 @@ Scope {
                                                 width: 90
                                                 height: 32
                                                 radius: 8
-                                                color: _swToggleMouse.containsMouse ? "#28ffffff" : "#18ffffff"
+                                                color: _swToggleMouse.containsMouse ? Theme.tint(0.16) : Theme.tint(0.09)
                                                 CFText {
                                                     anchors.centerIn: parent
                                                     text: StopwatchState.running ? I18n.tr("Arrêter") : I18n.tr("Démarrer")
@@ -2613,7 +2613,7 @@ Scope {
                                     anchors.top: parent.top
                                     anchors.right: parent.right
                                     anchors.margins: 8
-                                    color: _stopwatchCloseMouse.containsMouse ? "#28ffffff" : "#18ffffff"
+                                    color: _stopwatchCloseMouse.containsMouse ? Theme.tint(0.16) : Theme.tint(0.09)
                                     CFVI {
                                         anchors.centerIn: parent
                                         width: 11

@@ -162,7 +162,7 @@ Scope {
                                         Rectangle {
                                             anchors.fill: parent
                                             radius: 10
-                                            color:  Qt.rgba(1, 1, 1, 0.12)
+                                            color:  Theme.tint(0.12)
                                             visible: _popupIcon.resolvedSource === ""
                                         }
 
@@ -197,7 +197,7 @@ Scope {
                                             text:             wrap.myNotif.body
                                             font.pixelSize:   12
                                             font.family:      "SF Pro Text"
-                                            color:            Qt.rgba(1, 1, 1, 0.72)
+                                            color:            Theme.soft(0.72)
                                             wrapMode:         Text.Wrap
                                             maximumLineCount: 2
                                             elide:            Text.ElideRight
@@ -221,14 +221,14 @@ Scope {
                                             width:  15
                                             height: 15
                                             radius: 8
-                                            color:  Qt.rgba(1, 1, 1, 0.12)
+                                            color:  Theme.tint(0.12)
 
                                             Text {
                                                 anchors.centerIn: parent
                                                 text:           "×"
                                                 font.pixelSize: 12
                                                 font.family:    "SF Pro Text"
-                                                color:          Qt.rgba(1, 1, 1, 0.70)
+                                                color:          Theme.soft(0.7)
                                                 renderType:     Text.NativeRendering
                                             }
                                         }

@@ -195,7 +195,7 @@ ListView {
                 layer.enabled: true
                 layer.effect: MultiEffect {
                     colorization: 1
-                    colorizationColor: "#ffffff"
+                    colorizationColor: Theme.pick(Theme.textPrimary, "#ffffff")
                 }
             }
 
