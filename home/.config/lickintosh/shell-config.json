@@ -8,7 +8,8 @@
         "blurApplied": true,
         "blurLayerPopups": true,
         "blurLayers": false,
-        "blurParams": {},
+        "blurParams": {
+        },
         "blurPreset": "kawase",
         "blurStatus": "ok",
         "blurSurfaceAlpha": 0.3,
@@ -32,9 +33,6 @@
             "notifcenter": {
                 "surfaceAlpha": 0.8
             },
-            "spotlight": {
-                "surfaceAlpha": 0.8
-            },
             "notifpopup": {
                 "surfaceAlpha": 0.8
             },
@@ -42,6 +40,9 @@
                 "surfaceAlpha": 0.8
             },
             "power": {
+                "surfaceAlpha": 0.8
+            },
+            "spotlight": {
                 "surfaceAlpha": 0.8
             }
         },
@@ -170,7 +171,8 @@
                 "name": "Settings"
             }
         ],
-        "pinnedFiles": []
+        "pinnedFiles": [
+        ]
     },
     "dockAppearance": {
         "enable": true,
@@ -242,7 +244,8 @@
             "enableText": true,
             "maxEntries": 60
         },
-        "disabledActions": [],
+        "disabledActions": [
+        ],
         "hotkey": "Super",
         "indexing": {
             "excludePaths": [

@@ -9,6 +9,7 @@ import qs.ui.topbar.menubar
 import qs.ui.topbar.notch
 import qs.ui.topbar.statusarea
 import qs.ui.topbar.statusarea.notifcenter
+import qs.ui.desktop.dashboard
 
 Rectangle {
     id: root
@@ -44,16 +45,6 @@ Rectangle {
     anchors.right: parent.right
 
 
-    // The bar's text is always white: a soft shade keeps it readable on bright wallpapers.
-    Rectangle {
-        anchors.fill: parent
-        gradient: Gradient {
-            GradientStop { position: 0.0; color: Qt.rgba(0, 0, 0, 0.55) }
-            GradientStop { position: 0.7; color: Qt.rgba(0, 0, 0, 0.38) }
-            GradientStop { position: 1.0; color: "transparent" }
-        }
-    }
-
     readonly property real notchZoneLeft:  root.themeMargin + menuBarItem.width
     readonly property real notchZoneRight: root.width - root.themeMargin - statusAreaItem.width
 
@@ -84,6 +75,11 @@ Rectangle {
 
         opacity: NotchState.expanded ? 0 : 1
         enabled: !NotchState.expanded
+
+        // The bar's text is always white: a soft halo keeps it readable on bright wallpapers.
+        layer.enabled: true
+        layer.effect: DashHalo {}
+
         Behavior on opacity { NumberAnimation { duration: 180; easing.type: Easing.OutCubic } }
 
         Item {
