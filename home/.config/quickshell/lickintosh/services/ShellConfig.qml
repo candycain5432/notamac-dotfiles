@@ -20,13 +20,29 @@ Singleton {
 
     property bool ready: false
 
+    // Getting settings from another computer replaces the file: for a moment there
+    // is none, and the watch may be lost with the old one. So look again a little
+    // later. Writing a new file at once would put this computer's old settings
+    // back over the ones that just came in.
+    Timer {
+        id: settleTimer
+        property bool missing: false
+        interval: 1500
+        onTriggered: {
+            configFileView.watchChanges = false
+            configFileView.watchChanges = true
+            configFileView.reload()
+        }
+    }
+
     FileView {
         id: configFileView
         path: root.filePath
         watchChanges: true
-        onFileChanged: reload()
-        onAdapterUpdated: writeAdapter()
+        onFileChanged: { reload(); settleTimer.restart() }
+        onAdapterUpdated: { writeAdapter(); if (settleTimer.running) settleTimer.restart() }
         onLoaded: {
+            settleTimer.missing = false
             root.ready = true
             if (configAdapter.spotlight.indexing.wallpaperDir === "~/Pictures/wallpaper") configAdapter.spotlight.indexing.wallpaperDir = "~/Pictures/wallpapers"
             root.seedKeepAwake()
@@ -34,7 +50,9 @@ Singleton {
             root.seedAutoDarken()
         }
         onLoadFailed: function(error) {
-            if (error === FileViewError.FileNotFound) writeAdapter()
+            if (error !== FileViewError.FileNotFound) return
+            if (settleTimer.missing) { settleTimer.missing = false; writeAdapter() }
+            else { settleTimer.missing = true; settleTimer.restart() }
         }
 
         JsonAdapter {
@@ -49,10 +67,6 @@ Singleton {
                     { "name": "Settings", "cmd": "",        "icon": "preferences-system",  "iconPath": "", "autostart": false }
                 ]
                 property list<var> pinnedFiles: []
-            }
-
-            property JsonObject battery: JsonObject {
-                property string powerProfile: ""
             }
 
             property JsonObject topbar: JsonObject {
@@ -316,10 +330,13 @@ Singleton {
         root.options.controlCenter.items = list
     }
 
-    readonly property string powerProfile: options.battery.powerProfile
+    // What this computer runs at right now, read from the system. Not an option:
+    // the options file is shared between computers, and each one would keep
+    // writing its own profile into it.
+    property string powerProfile: ""
 
     function setPowerProfile(profileId) {
-        root.options.battery.powerProfile = profileId
+        root.powerProfile = profileId
         _setProfileProc.command = ["powerprofilesctl", "set", profileId]
         _setProfileProc.running = true
     }
@@ -334,9 +351,7 @@ Singleton {
         stdout: SplitParser {
             onRead: function(data) {
                 var val = data.trim()
-                if (val.length > 0 && val !== root.options.battery.powerProfile) {
-                    root.options.battery.powerProfile = val
-                }
+                if (val.length > 0) root.powerProfile = val
             }
         }
     }

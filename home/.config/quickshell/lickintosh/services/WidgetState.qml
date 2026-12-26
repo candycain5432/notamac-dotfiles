@@ -42,14 +42,32 @@ Singleton {
         onTriggered: widgetsFile.writeAdapter()
     }
 
+    // Getting settings from another computer replaces the file: for a moment there
+    // is none, and the watch may be lost with the old one. So look again a little
+    // later. Writing a new file at once would put this computer's old settings
+    // back over the ones that just came in.
+    Timer {
+        id: settleTimer
+        property bool missing: false
+        interval: 1500
+        onTriggered: {
+            widgetsFile.watchChanges = false
+            widgetsFile.watchChanges = true
+            widgetsFile.reload()
+        }
+    }
+
     FileView {
         id: widgetsFile
         path: root.filePath
         watchChanges: true
-        onFileChanged: reloadTimer.restart()
-        onAdapterUpdated: writeTimer.restart()
+        onFileChanged: { reloadTimer.restart(); settleTimer.restart() }
+        onAdapterUpdated: { writeTimer.restart(); if (settleTimer.running) settleTimer.restart() }
+        onLoaded: settleTimer.missing = false
         onLoadFailed: function(error) {
-            if (error === FileViewError.FileNotFound) writeAdapter()
+            if (error !== FileViewError.FileNotFound) return
+            if (settleTimer.missing) { settleTimer.missing = false; writeAdapter() }
+            else { settleTimer.missing = true; settleTimer.restart() }
         }
 
         JsonAdapter {

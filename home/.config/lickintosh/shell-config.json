@@ -53,9 +53,6 @@
         "panelOpacity": 0.85,
         "reduceMotion": false
     },
-    "battery": {
-        "powerProfile": "power-saver"
-    },
     "controlCenter": {
         "items": [
             {
