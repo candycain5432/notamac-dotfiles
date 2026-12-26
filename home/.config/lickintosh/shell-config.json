@@ -54,7 +54,7 @@
         "reduceMotion": false
     },
     "battery": {
-        "powerProfile": "power-saver"
+        "powerProfile": "balanced"
     },
     "controlCenter": {
         "items": [

@@ -31,8 +31,8 @@
 	<name>Open in the Editor</name>
 	<submenu></submenu>
 	<unique-id>impasto-editor</unique-id>
-	<command>codium %F</command>
-	<description>Open in VSCodium</description>
+	<command>kitty -e nvim %F</command>
+	<description>Open in Neovim</description>
 	<range></range>
 	<patterns>*</patterns>
 	<startup-notify/>
