@@ -32,6 +32,7 @@ KERNELS = ("linux", "linux-lts", "linux-zen", "linux-hardened", "linux-rt")
 NOTABLE = [KERNELS, "nvidia*", ("mesa",), ("hyprland",), ("quickshell", "quickshell-git"),
            ("systemd",), ("glibc",), ("pacman",), ("linux-firmware",)]
 MAX_NOTABLE = 4
+MAX_LIST = 60  # names for the island's Maintenance page
 
 
 def parse(text):
@@ -141,11 +142,12 @@ def main():
     if repo is not None and aur is not None:
         names = notable(repo, aur)
         result["notable"] = names[:MAX_NOTABLE]
+        result["list"] = ([dict(p, aur=False) for p in repo] + [dict(p, aur=True) for p in aur])[:MAX_LIST]
         result["kernel"] = any(p["name"] in KERNELS for p in repo + aur)
         if not local:
             result["syncedAt"] = now
     else:  # keep the last good list rather than a half-empty one
-        for k in ("notable", "kernel"):
+        for k in ("notable", "list", "kernel"):
             if k in old:
                 result[k] = old[k]
     errors = [e for e in (repo_err, aur_err) if e]

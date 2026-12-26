@@ -21,7 +21,7 @@ Singleton {
     // ── Open state ───────────────────────────────────────────────
     property bool expanded: false
     property bool hoverPeek: false
-    // Expanded panel: 0 overview, 1 system. Timers card tab: 0 timer, 1 focus, 2 stopwatch.
+    // Expanded panel: 0 overview, 1 system, 2 maintenance. Timers card tab: 0 timer, 1 focus, 2 stopwatch.
     property int page: 0
     property int timerTab: 0
 

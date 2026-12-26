@@ -7,7 +7,7 @@ import qs.ui.topbar.notch.parts
 import qs.ui.topbar.notch.cards
 
 // The opened island: date, weather and battery on top; Now Playing, to-do
-// and timers below, or the system page. Esc closes it.
+// and timers below, or the system or maintenance page. Esc closes it.
 Item {
     id: root
 
@@ -109,7 +109,7 @@ Item {
                     anchors.verticalCenter: parent.verticalCenter
 
                     Repeater {
-                        model: ["notch/grid.svg", "notch/bar-chart2.svg"]
+                        model: ["notch/grid.svg", "notch/bar-chart2.svg", "notch/package.svg"]
 
                         delegate: Item {
                             required property string modelData
@@ -122,6 +122,17 @@ Item {
                                 icon: parent.modelData
                                 size: 14
                                 tint: NotchState.page === parent.index ? "#FFFFFF" : "#8E8E93"
+                            }
+                            // Updates waiting (blue) or a restart needed (orange).
+                            Rectangle {
+                                visible: parent.index === 2 && NotchState.page !== 2
+                                         && (MaintenanceState.updateCount > 0 || MaintenanceState.rebootNeeded)
+                                x: 22
+                                y: 4
+                                width: 5
+                                height: 5
+                                radius: 2.5
+                                color: MaintenanceState.rebootNeeded ? "#FF9F0A" : "#0A84FF"
                             }
                             MouseArea {
                                 anchors.fill: parent
@@ -176,6 +187,15 @@ Item {
             active: visible
             Behavior on opacity { NumberAnimation { duration: ShellMotion.effects(1.1) } }
             sourceComponent: Component { SystemPage {} }
+        }
+
+        Loader {
+            anchors.fill: parent
+            opacity: NotchState.page === 2 ? 1 : 0
+            visible: opacity > 0
+            active: visible
+            Behavior on opacity { NumberAnimation { duration: ShellMotion.effects(1.1) } }
+            sourceComponent: Component { MaintenancePage {} }
         }
     }
 }

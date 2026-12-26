@@ -172,3 +172,6 @@ lava() {
 
 # · machine-specific settings, outside the repository
 [[ -r ~/.zshrc.local ]] && source ~/.zshrc.local
+
+# Glow: keep headings normal size (big kitty headings wrap badly)
+export GLOW_TEXT_SIZING=0
