@@ -24,12 +24,17 @@ FadeLayer {
 
     function heightFor(k) {
         switch (k) {
-        case "media":          return 86
+        case "media":
+        case "job":            return 86
         case "alarm":
         case "timer-done":
         case "pomodoro-phase": return 100
         case "notification":   return 76
         case "bluetooth":
+        case "job-wait":
+        case "job-done":
+        case "job-failed":
+        case "sync":
         case "focus":          return 62
         default:               return 66
         }
@@ -65,6 +70,7 @@ FadeLayer {
             case "timer":
             case "pomodoro":
             case "stopwatch":      return countC
+            case "job":            return jobC
             case "gamemode":       return gameC
             case "capture":        return captureC
             case "alarm":          return alarmC
@@ -72,6 +78,10 @@ FadeLayer {
             case "pomodoro-phase": return phaseC
             case "notification":   return notifC
             case "bluetooth":
+            case "job-wait":
+            case "job-done":
+            case "job-failed":
+            case "sync":
             case "focus":          return deviceC
             default:               return glanceC
             }
@@ -157,6 +167,52 @@ FadeLayer {
                     color: root.island.tint
                     Behavior on width { NumberAnimation { duration: 900; easing.type: Easing.Linear } }
                 }
+            }
+        }
+    }
+
+    // ── Long-running job ─────────────────────────────────────────
+    Component {
+        id: jobC
+
+        Item {
+            id: jb
+            readonly property var j: JobsState.lead
+            readonly property bool known: jb.j !== null && typeof jb.j.progress === "number"
+            readonly property bool waits: jb.j !== null && jb.j.state === "waiting"
+            readonly property color c: jb.waits ? root.orange : "#409CFF"
+
+            Rectangle {
+                id: jbg
+                width: 38; height: 38; radius: 11
+                color: root.alpha(jb.c, 0.2)
+                Glyph { anchors.centerIn: parent; icon: jb.j ? JobsState.icon(jb.j) : ""; tint: jb.c; size: 18 }
+            }
+            Column {
+                x: jbg.width + 12
+                width: parent.width - x - pct.width - 10
+                anchors.verticalCenter: jbg.verticalCenter
+                IText { width: parent.width; text: jb.j ? JobsState.title(jb.j) : ""; elide: Text.ElideMiddle; font.pixelSize: 14; font.weight: Font.DemiBold }
+                IText { width: parent.width; text: jb.j ? JobsState.detail(jb.j) : ""; color: jb.waits ? root.orange : root.gray; font.pixelSize: 12 }
+            }
+            IText {
+                id: pct
+                anchors.right: parent.right
+                anchors.verticalCenter: jbg.verticalCenter
+                rounded: true
+                text: jb.known && !jb.waits ? Math.round(jb.j.progress * 100) + "%"
+                    : JobsState.running.length > 1 ? "+" + (JobsState.running.length - 1) : ""
+                color: jb.known ? "#FFFFFF" : root.gray
+                font.pixelSize: jb.known ? 18 : 13
+                font.weight: Font.DemiBold
+            }
+            Meter {
+                y: 52
+                width: parent.width
+                height: 5
+                visible: jb.known
+                value: jb.known ? jb.j.progress : 0
+                color: jb.c
             }
         }
     }
@@ -569,15 +625,18 @@ FadeLayer {
         Item {
             id: dv
             readonly property bool isFocus: root.kind === "focus"
+            readonly property color other: root.kind === "job-done" ? root.green : root.kind === "job-failed" ? root.red
+                                         : root.kind === "job-wait" ? root.orange : "#64D2FF"
 
             AlertHead {
                 width: parent.width
                 anchors.verticalCenter: parent.verticalCenter
                 icon: dv.isFocus ? "notch/moon.svg" : (NotchState.topUrgent && NotchState.topUrgent.icon ? NotchState.topUrgent.icon : "notch/bluetooth.svg")
-                tint: dv.isFocus ? (NotchState.focusActive ? root.purple : root.gray) : "#64D2FF"
+                tint: dv.isFocus ? (NotchState.focusActive ? root.purple : root.gray) : dv.other
                 title: NotchState.topUrgent ? NotchState.topUrgent.title : ""
                 subtitle: NotchState.topUrgent ? NotchState.topUrgent.subtitle : ""
-                subtitleColor: dv.isFocus ? (NotchState.focusActive ? root.purple : root.gray) : root.green
+                subtitleColor: dv.isFocus ? (NotchState.focusActive ? root.purple : root.gray)
+                             : root.kind === "bluetooth" ? root.green : root.kind === "job-wait" ? root.orange : root.gray
             }
         }
     }

@@ -21,7 +21,8 @@ Singleton {
     // ── Open state ───────────────────────────────────────────────
     property bool expanded: false
     property bool hoverPeek: false
-    // Expanded panel: 0 overview, 1 system, 2 maintenance. Timers card tab: 0 timer, 1 focus, 2 stopwatch.
+    // Expanded panel: 0 overview, 1 system, 2 maintenance, 3 sync,
+    // 4 shelf and jobs. Timers card tab: 0 timer, 1 focus, 2 stopwatch.
     property int page: 0
     property int timerTab: 0
 
@@ -29,6 +30,8 @@ Singleton {
     readonly property string visualState: root.expanded ? "expanded"
                                         : (root.hoverPeek || root.alerting) ? "peek" : "idle"
     readonly property bool hovered: root.visualState !== "idle"
+    // The focus grab would keep a drag inside the notch: none while one goes on.
+    readonly property bool grabbing: root.expanded && !root.dropping && !ShelfState.draggingAway
 
     function setHovered(on) { root.hoverPeek = on }
     function toggleExpanded() { if (root.expanded) root.close(); else root.open() }
@@ -36,9 +39,54 @@ Singleton {
         if (root.timerActive) root.timerTab = 0
         else if (root.pomodoroActive) root.timerTab = 1
         else if (root.stopwatchActive) root.timerTab = 2
+        // Opened from a job or a sync alert: show that.
+        if (root.primaryKind.indexOf("job") === 0) root.page = 4
+        else if (root.primaryKind === "sync") root.page = 3
         root.expanded = true
     }
-    function close() { root.expanded = false; root.hoverPeek = false }
+    function openPage(n) { root.page = n; root.expanded = true }
+    function close() {
+        root.expanded = false
+        root.hoverPeek = false
+        root._openedByDrop = false
+    }
+
+    // ── Files dragged over the island, or out of its shelf ───────
+    property bool dropping: false      // files from elsewhere are over it
+    property bool _openedByDrop: false
+    property bool _cameHome: false
+
+    function dropEntered() {
+        _dropClose.stop()
+        root.dropping = !ShelfState.dragging
+        if (root.expanded) root.page = 4
+        else _dropOpen.restart()
+    }
+    function dropLeft() {
+        _dropOpen.stop()
+        root.dropping = false
+        // Out of the way of whatever is under it.
+        if (root._openedByDrop || ShelfState.dragging) _dropClose.restart()
+    }
+    function dropped(urls) {
+        _dropOpen.stop()
+        _dropClose.stop()
+        root.dropping = false
+        root._openedByDrop = false
+        // Something from the shelf put back: nothing changes.
+        if (ShelfState.dragging) { root._cameHome = true; return }
+        if (urls.length > 0) ShelfState.add(urls)
+        root.openPage(4)
+    }
+    Connections {
+        target: ShelfState
+        function onDragEnded() {
+            if (!root._cameHome) root.close()
+            root._cameHome = false
+        }
+    }
+    Timer { id: _dropOpen;  interval: 160; onTriggered: { root._openedByDrop = true; root.openPage(4) } }
+    Timer { id: _dropClose; interval: 500; onTriggered: root.close() }
 
     // Alerts that arrive at shell start (devices already connected, Focus
     // restored from the config) are not news: wait a moment before alerting.
@@ -176,6 +224,29 @@ Singleton {
                          "", 12000)
     }
 
+    // Jobs: one that needs an answer, or that ended without saying so itself.
+    Connections {
+        target: JobsState
+        function onNeedsUser(job) {
+            root._pushUrgent("job-wait", JobsState.title(job), JobsState.detail(job), JobsState.icon(job), 12000)
+        }
+        function onEnded(job) {
+            if (job.quiet || job.ended - job.started < 10) return
+            root._pushUrgent(job.state === "done" ? "job-done" : "job-failed", JobsState.title(job), JobsState.detail(job),
+                             job.state === "done" ? "notch/check.svg" : "notch/alert-triangle.svg", 6000)
+        }
+    }
+
+    // The other computer saved something this one doesn't have yet.
+    Connections {
+        target: SyncState
+        function onNewChanges(count) {
+            if (root.expanded) return
+            root._pushUrgent("sync", I18n.tr("Dotfiles : %1 à récupérer").replace("%1", count),
+                             I18n.tr("Récupère-les avant de continuer"), "notch/download-cloud.svg", 8000)
+        }
+    }
+
     // ── Live activities (shown in the idle notch) ────────────────
     readonly property bool timerActive: TimerState.running || (TimerState.totalMs > 0 && !TimerState.firing && TimerState.remainingAtPauseMs > 0)
     readonly property real pomodoroPhaseMs: PomodoroState.phase === "work" ? PomodoroState.workMinutes * 60000
@@ -213,6 +284,7 @@ Singleton {
         if (root.timerActive) a.push("timer")
         if (root.pomodoroActive) a.push("pomodoro")
         if (root.mediaActive) a.push("media")
+        if (JobsState.running.length > 0) a.push("job")
         if (root.stopwatchActive) a.push("stopwatch")
         if (GameMode.enabled) a.push("gamemode")
         if (a.length === 0 && root.captureActive) a.push("capture")

@@ -80,6 +80,22 @@ Item {
     width: Math.max(shape.width, root.idleW + 24)
     height: Math.max(shape.y + shape.height, root.barHeight)
 
+    // ── Files dragged onto it go to the shelf ────────────────────
+    DropArea {
+        anchors.fill: parent
+        onEntered: (drag) => {
+            if (!drag.hasUrls) { drag.accepted = false; return }
+            drag.accept(Qt.CopyAction)
+            NotchState.dropEntered()
+        }
+        onExited: NotchState.dropLeft()
+        onDropped: (drop) => {
+            if (!drop.hasUrls) return
+            drop.accept(Qt.CopyAction)
+            NotchState.dropped(drop.urls)
+        }
+    }
+
     // ── Pointer ──────────────────────────────────────────────────
     MouseArea {
         anchors.fill: parent

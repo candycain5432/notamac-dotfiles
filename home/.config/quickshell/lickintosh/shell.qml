@@ -71,9 +71,10 @@ ShellRoot {
     // with two screens the second grab evicted the first, whose onCleared closed
     // the notch a few ms after it started opening.
     HyprlandFocusGrab {
-        active: NotchState.expanded
+        active: NotchState.grabbing
         windows: topBars.instances
-        onCleared: NotchState.close()
+        // A drag clears it too; that's no reason to close.
+        onCleared: if (!NotchState.dropping && !ShelfState.dragging) NotchState.close()
     }
 
     Variants {
@@ -366,14 +367,18 @@ ShellRoot {
         }
     }
 
-    // Dynamic Island: qs -c lickintosh ipc call notch toggle|open|close|peek|maintenance
+    // Dynamic Island: qs -c lickintosh ipc call notch toggle|open|close|peek|maintenance|sync|shelf
     IpcHandler {
         target: "notch"
         function toggle(): void { NotchState.toggleExpanded() }
         function open(): void { NotchState.open() }
         function close(): void { NotchState.close() }
         function peek(): void { NotchState.setHovered(true) }
-        function maintenance(): void { NotchState.page = 2; NotchState.open() }
+        function maintenance(): void { NotchState.openPage(2) }
+        function sync(): void { NotchState.openPage(3) }
+        function shelf(): void { NotchState.openPage(4) }
+        // Put a file on the shelf from a script or a terminal (full path).
+        function park(path: string): void { ShelfState.add([path]) }
     }
 
     IpcHandler {

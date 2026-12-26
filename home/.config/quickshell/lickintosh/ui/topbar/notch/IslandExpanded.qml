@@ -7,7 +7,8 @@ import qs.ui.topbar.notch.parts
 import qs.ui.topbar.notch.cards
 
 // The opened island: date, weather and battery on top; Now Playing, to-do
-// and timers below, or the system or maintenance page. Esc closes it.
+// and timers below, or one of the other pages (system, maintenance, sync,
+// shelf and jobs). Esc closes it.
 Item {
     id: root
 
@@ -109,7 +110,7 @@ Item {
                     anchors.verticalCenter: parent.verticalCenter
 
                     Repeater {
-                        model: ["notch/grid.svg", "notch/bar-chart2.svg", "notch/package.svg"]
+                        model: ["notch/grid.svg", "notch/bar-chart2.svg", "notch/package.svg", "notch/upload-cloud.svg", "notch/inbox.svg"]
 
                         delegate: Item {
                             required property string modelData
@@ -123,16 +124,22 @@ Item {
                                 size: 14
                                 tint: NotchState.page === parent.index ? "#FFFFFF" : "#8E8E93"
                             }
-                            // Updates waiting (blue) or a restart needed (orange).
+                            // Something to look at. Maintenance: updates (blue) or a restart
+                            // (orange). Sync: changes to get. Shelf: a job is running.
                             Rectangle {
-                                visible: parent.index === 2 && NotchState.page !== 2
-                                         && (MaintenanceState.updateCount > 0 || MaintenanceState.rebootNeeded)
+                                readonly property int page: parent.index
+                                visible: NotchState.page !== page
+                                         && (page === 2 ? MaintenanceState.updateCount > 0 || MaintenanceState.rebootNeeded
+                                           : page === 3 ? SyncState.attention
+                                           : page === 4 ? JobsState.running.length > 0 : false)
                                 x: 22
                                 y: 4
                                 width: 5
                                 height: 5
                                 radius: 2.5
-                                color: MaintenanceState.rebootNeeded ? "#FF9F0A" : "#0A84FF"
+                                color: (page === 2 && MaintenanceState.rebootNeeded)
+                                       || (page === 3 && SyncState.toGet === 0)
+                                       || (page === 4 && JobsState.lead !== null && JobsState.lead.state === "waiting") ? "#FF9F0A" : "#0A84FF"
                             }
                             MouseArea {
                                 anchors.fill: parent
@@ -196,6 +203,24 @@ Item {
             active: visible
             Behavior on opacity { NumberAnimation { duration: ShellMotion.effects(1.1) } }
             sourceComponent: Component { MaintenancePage {} }
+        }
+
+        Loader {
+            anchors.fill: parent
+            opacity: NotchState.page === 3 ? 1 : 0
+            visible: opacity > 0
+            active: visible
+            Behavior on opacity { NumberAnimation { duration: ShellMotion.effects(1.1) } }
+            sourceComponent: Component { SyncPage {} }
+        }
+
+        Loader {
+            anchors.fill: parent
+            opacity: NotchState.page === 4 ? 1 : 0
+            visible: opacity > 0
+            active: visible
+            Behavior on opacity { NumberAnimation { duration: ShellMotion.effects(1.1) } }
+            sourceComponent: Component { ShelfPage {} }
         }
     }
 }

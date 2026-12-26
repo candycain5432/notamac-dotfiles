@@ -121,13 +121,17 @@ Singleton {
         if (mb >= 1000) return (mb / 1024).toFixed(1) + " " + I18n.tr("Gio")
         return Math.round(mb) + " " + I18n.tr("Mio")
     }
-    function ago(sec) {
-        var s = Math.max(0, root.nowSec - sec)
-        if (s < 60) return I18n.tr("à l'instant")
-        var t = s < 3600 ? Math.floor(s / 60) + " min"
-              : s < 86400 ? Math.floor(s / 3600) + " h"
-              : Math.floor(s / 86400) + " " + I18n.tr("j")
-        return I18n.tr("il y a %1").replace("%1", t)
+    function ago(sec) { return root.agoFrom(root.nowSec, sec) }
+    function agoFrom(now, sec) {
+        if (now - sec < 60) return I18n.tr("à l'instant")
+        return I18n.tr("il y a %1").replace("%1", root.shortFrom(now, sec))
+    }
+    // "5 min", "3 h", "2 d"
+    function shortFrom(now, sec) {
+        var s = Math.max(0, now - sec)
+        return s < 3600 ? Math.floor(s / 60) + " min"
+             : s < 86400 ? Math.floor(s / 3600) + " h"
+             : Math.floor(s / 86400) + " " + I18n.tr("j")
     }
 
     function _take(text) {

@@ -39,6 +39,7 @@ FadeLayer {
         case "media":     return root.island.tint
         case "gamemode":  return "#FF6B6B"
         case "capture":   return MediaCaptureState.cameraActive ? "#32D74B" : "#FF9F0A"
+        case "job":       return JobsState.lead && JobsState.lead.state === "waiting" ? "#FF9F0A" : "#409CFF"
         default:          return "#FFFFFF"
         }
     }
@@ -48,11 +49,13 @@ FadeLayer {
         case "timer":     return NotchState.clock(TimerState.remainingMs)
         case "pomodoro":  return NotchState.clock(PomodoroState.remainingMs)
         case "stopwatch": return NotchState.clock(StopwatchState.elapsedMs, true)
+        case "job":       return JobsState.lead ? JobsState.short(JobsState.lead) : ""
         default:          return ""
         }
     }
 
     function ringFor(kind) {
+        if (kind === "job") return JobsState.lead && typeof JobsState.lead.progress === "number" ? JobsState.lead.progress : -1
         if (kind === "timer") return TimerState.totalMs > 0 ? TimerState.remainingMs / TimerState.totalMs : 0
         if (kind === "pomodoro") return NotchState.pomodoroPhaseMs > 0 ? PomodoroState.remainingMs / NotchState.pomodoroPhaseMs : 0
         return 0
@@ -85,6 +88,7 @@ FadeLayer {
         size: root.iconSize
         accent: root.colorFor(root.primary)
         art: root.island.artSource
+        icon: JobsState.lead ? JobsState.icon(JobsState.lead) : ""
         value: root.ringFor(root.primary)
     }
 
@@ -149,6 +153,7 @@ FadeLayer {
             size: root.iconSize * 0.8
             accent: root.colorFor(root.secondary)
             art: root.island.artSource
+            icon: JobsState.lead ? JobsState.icon(JobsState.lead) : ""
             value: root.ringFor(root.secondary)
         }
 

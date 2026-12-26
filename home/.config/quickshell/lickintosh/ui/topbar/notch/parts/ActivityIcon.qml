@@ -11,7 +11,8 @@ Item {
     property real size: 18
     property color accent: "#FFFFFF"
     property url art: ""
-    property real value: 0      // ring progress, 0..1
+    property real value: 0      // ring progress, 0..1; a job that can't tell: -1
+    property string icon: ""    // a job's own icon
 
     width: root.size
     height: root.size
@@ -44,7 +45,7 @@ Item {
 
     ProgressRing {
         anchors.fill: parent
-        visible: root.kind === "timer" || root.kind === "pomodoro"
+        visible: root.kind === "timer" || root.kind === "pomodoro" || (root.kind === "job" && root.value >= 0)
         thickness: Math.max(2, root.size * 0.15)
         color: root.accent
         value: root.value
@@ -53,9 +54,10 @@ Item {
     Glyph {
         anchors.centerIn: parent
         size: root.size * 0.95
-        visible: root.kind === "stopwatch" || root.kind === "gamemode" || root.kind === "capture"
+        visible: root.kind === "stopwatch" || root.kind === "gamemode" || root.kind === "capture" || (root.kind === "job" && root.value < 0)
         tint: root.accent
-        icon: root.kind === "stopwatch" ? "notch/watch.svg"
+        icon: root.kind === "job" ? root.icon
+            : root.kind === "stopwatch" ? "notch/watch.svg"
             : root.kind === "gamemode" ? Quickshell.env("HOME") + "/.icons/MacTahoe/actions/symbolic/gamepad-symbolic.svg"
             : root.kind === "capture" ? (MediaCaptureState.cameraActive ? "notch/camera.svg" : "notch/mic.svg")
             : ""
