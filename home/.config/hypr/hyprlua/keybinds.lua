@@ -242,7 +242,8 @@ hl.bind(mainMod .. " + comma",     hl.dsp.exec_cmd("quickshell -p ~/.config/quic
 hl.bind(mainMod .. " + SHIFT + P", hl.dsp.exec_cmd("hyprpicker -a"))
 
 -- · screenshots: a region, saved to ~/Pictures/Screenshots and copied
-local capture_region = [[mkdir -p ~/Pictures/Screenshots && grim -g "$(slurp)" - | tee ~/Pictures/Screenshots/$(date +%F_%T).png | wl-copy]]
+-- the script takes the picture before asking for the area, so open menus stay in it
+local capture_region = "~/.config/hypr/scripts/screenshot-region"
 hl.bind(mainMod .. " + SHIFT + S", hl.dsp.exec_cmd(capture_region))
 hl.bind("Print",                   hl.dsp.exec_cmd(capture_region))
 

@@ -1,0 +1,52 @@
+#!/usr/bin/env bash
+# Region screenshot that takes the picture first and asks for the area second.
+# slurp grabs the keyboard, which closes open menus, so by the time you have
+# drawn the box they are gone. Here the picture already exists by then.
+# Saved to ~/Pictures/Screenshots and copied to the clipboard.
+set -u
+
+dir="$HOME/Pictures/Screenshots"
+mkdir -p "$dir"
+
+# one at a time: pressing the key again while selecting does nothing
+exec 9>"${XDG_RUNTIME_DIR:-/tmp}/screenshot-region-${WAYLAND_DISPLAY:-0}.lock"
+flock -n 9 || exit 0
+
+tmp=$(mktemp -d)
+freeze=
+cleanup() { [ -n "$freeze" ] && kill "$freeze" 2>/dev/null; rm -rf "$tmp"; }
+trap cleanup EXIT
+
+# 1. the picture, every screen, right now
+monitors=$(hyprctl monitors -j)
+grims=()
+while read -r name; do
+  grim -t ppm -o "$name" "$tmp/$name.ppm" 9>&- & grims+=($!)
+done < <(jq -r '.[].name' <<<"$monitors")
+wait "${grims[@]}"
+
+# 2. show the screen frozen, and wait until it is up before drawing on it
+if command -v hyprpicker >/dev/null; then
+  hyprpicker -r -z -d -q >/dev/null 2>&1 9>&- & freeze=$!
+  for _ in {1..40}; do
+    hyprctl layers | grep -q 'namespace: hyprpicker' && break
+    sleep 0.02
+  done
+fi
+
+# 3. the area, relative to the screen it is on
+region=$(slurp -f '%o %X %Y %W %H' 9>&-) || exit 0
+read -r out x y w h <<<"$region"
+[ "$w" -gt 2 ] && [ "$h" -gt 2 ] || exit 0
+[ -n "$freeze" ] && kill "$freeze" 2>/dev/null; freeze=
+
+# 4. cut it out of the picture from step 1 (slurp counts in logical pixels)
+scale=$(jq -r --arg o "$out" '.[] | select(.name == $o) | .scale' <<<"$monitors")
+crop=$(awk -v s="$scale" -v x="$x" -v y="$y" -v w="$w" -v h="$h" \
+  'BEGIN { printf "%dx%d+%d+%d", w*s+.5, h*s+.5, x*s+.5, y*s+.5 }')
+file="$dir/$(date +%F_%T).png"
+if magick "$tmp/$out.ppm" -crop "$crop" +repage "$file"; then
+  wl-copy --type image/png <"$file" 9>&-
+else
+  notify-send "Screenshot failed" "Could not save $file"
+fi
