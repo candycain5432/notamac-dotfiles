@@ -126,6 +126,12 @@
                 "uid": "volumeWidget",
                 "x": 0,
                 "y": 5
+            },
+            {
+                "type": "keepAwakeWidget",
+                "uid": "keepAwakeWidget_1798678104663",
+                "x": 0,
+                "y": 6
             }
         ],
         "keepAwakeSeeded": true
@@ -218,8 +224,8 @@
     },
     "session": {
         "focus": false,
-        "gameMode": false,
-        "keepAwake": false,
+        "gameMode": true,
+        "keepAwake": true,
         "nightShift": false,
         "nightTemperature": 4000
     },
