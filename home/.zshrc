@@ -104,14 +104,16 @@ alias cls="clear"
 # · up: system update in a tmux session named "update", so it keeps going if
 #   the terminal closes. Running up again while it exists reattaches to it
 #   instead of starting a second one. Without tmux it just runs paru here.
+#   --useask lets paru swap conflicting packages (e.g. nodejs and its LTS
+#   versions); with --noconfirm alone, one conflict skips every AUR update.
 function up() {
     if (( ! $+commands[tmux] )); then
-        paru -Syu --noconfirm
+        paru -Syu --noconfirm --useask
         return
     fi
     if ! tmux has-session -t update 2>/dev/null; then
         tmux new-session -d -s update -n update \
-            'paru -Syu --noconfirm; s=$?; echo; echo "Update finished (exit $s). Press Enter to close."; read -r _'
+            'paru -Syu --noconfirm --useask; s=$?; echo; echo "Update finished (exit $s). Press Enter to close."; read -r _'
     fi
     if [[ -n $TMUX ]]; then
         tmux switch-client -t update
