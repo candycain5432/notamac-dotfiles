@@ -430,7 +430,9 @@ local function follow_mouse()
     if not (drag and cursor) or (cursor.x == drag.last_x and cursor.y == drag.last_y) then
         return
     end
-    local active = hl.get_active_workspace()
+    -- An open scratchpad is what has the focus, but get_active_workspace still
+    -- gives the workspace under it.
+    local active = hl.get_active_special_workspace() or hl.get_active_workspace()
     if active and key_of(active) ~= drag.ws then
         return -- the mouse is on another screen; layout messages would go there
     end
@@ -721,7 +723,9 @@ hl.on("config.unload", function()
         end
     end
     for ws, address in pairs(grown) do
-        kept[#kept + 1] = string.format("[%d]=%q", ws, address)
+        -- a number, or a special workspace's name (see key_of)
+        local key = type(ws) == "number" and string.format("%d", ws) or string.format("%q", ws)
+        kept[#kept + 1] = string.format("[%s]=%q", key, address)
     end
     local f = io.open(STATE_FILE, "w")
     if f then

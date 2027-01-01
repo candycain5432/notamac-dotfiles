@@ -98,6 +98,7 @@ def speakable(text):
     # Emoji and other pictures; the degree sign is one of these too, but is read out.
     text = "".join(c for c in text if c == "°" or unicodedata.category(c) not in ("So", "Sk", "Cs", "Co", "Cn", "Cf")
                    and not 0xFE00 <= ord(c) <= 0xFE0F)
+    text = re.sub(r"\bglados\b", "Gladoss", text, flags=re.I)      # she read it as "jee-la-doss"
     text = re.sub(r"\s+", " ", text).strip(" ,;:")
     return text if re.search(r"\w", text) else ""
 
